@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HMS — Patient Journey Flow</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#f0f4f8;color:#0f172a;font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:300;height:58px;display:flex;align-items:center;gap:14px;padding:0 20px;box-shadow:0 1px 3px rgba(0,0,0,.07);flex-wrap:wrap}
+.tb-logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#a855f7);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.tb-title{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.tb-sub{font-size:10px;color:#64748b}
+.tb-div{width:1px;height:26px;background:#e2e8f0;flex-shrink:0}
+.lane-toggle{display:flex;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:3px;gap:2px}
+.lt-btn{padding:5px 12px;border-radius:6px;border:none;font-size:11px;font-weight:600;cursor:pointer;background:transparent;color:#64748b;transition:all .2s}
+.lt-btn.oa{background:#eef2ff;color:#6366f1}
+.lt-btn.ia{background:#ecfdf5;color:#059669}
+.lt-btn.ba{background:linear-gradient(90deg,#eef2ff,#ecfdf5);color:#0f172a}
+.role-bar{display:flex;gap:5px;align-items:center}
+.role-chip{padding:4px 10px;border-radius:999px;border:1.5px solid #e2e8f0;background:transparent;color:#64748b;font-size:11px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
+.role-chip:hover{border-color:#6366f1;color:#6366f1}
+.role-chip.active{background:#6366f1;border-color:#6366f1;color:#fff}
+.ctrl-wrap{display:flex;gap:6px}
+.ctrl-btn{padding:5px 11px;border-radius:6px;border:1.5px solid #e2e8f0;background:transparent;color:#64748b;font-size:11px;font-weight:600;cursor:pointer;transition:all .18s}
+.ctrl-btn:hover{border-color:#6366f1;color:#6366f1}
+.fullgraph-btn{padding:6px 14px;border-radius:8px;border:1.5px solid #c7d2fe;background:#eef2ff;color:#4338ca;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;white-space:nowrap}
+.fullgraph-btn:hover{background:#6366f1;color:#fff;border-color:#6366f1;box-shadow:0 2px 10px rgba(99,102,241,.3)}
+/* JOURNEY BAR */
+.jbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 20px;overflow-x:auto;display:flex;flex-direction:column;gap:6px}
+.jtrack{display:flex;align-items:center;gap:0;min-width:max-content}
+.jlabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;min-width:36px;flex-shrink:0}
+.jpill{padding:5px 11px;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;border:1.5px solid;transition:all .18s;background:#fff}
+.jpill.o{border-color:#c7d2fe;color:#6366f1;background:#eef2ff}
+.jpill.o:hover,.jpill.o.lit{background:#6366f1;color:#fff;transform:translateY(-1px)}
+.jpill.i{border-color:#a7f3d0;color:#059669;background:#ecfdf5}
+.jpill.i:hover,.jpill.i.lit{background:#059669;color:#fff;transform:translateY(-1px)}
+.jarr{font-size:11px;color:#cbd5e1;padding:0 3px}
+/* CANVAS */
+.canvas{max-width:1360px;margin:0 auto;padding:20px 18px 80px;display:flex;flex-direction:column;gap:14px}
+/* STATS */
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 16px;flex:1;min-width:100px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat-val{font-size:20px;font-weight:800;line-height:1}
+.stat-lbl{font-size:10px;color:#64748b;margin-top:2px}
+/* SHARED BLOCK */
+.shared{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);border:1px solid #e2e8f0;cursor:pointer;transition:box-shadow .2s,transform .15s}
+.shared:hover{box-shadow:0 4px 18px rgba(0,0,0,.11);transform:translateY(-1px)}
+.shared-head{height:5px}
+.shared-body{padding:14px 18px;display:flex;align-items:center;gap:12px}
+.shared-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.shared-title{font-size:14px;font-weight:700}
+.shared-sub{font-size:11px;color:#64748b;margin-top:1px}
+.shared-arr{margin-left:auto;font-size:18px;color:#94a3b8;transition:transform .2s}
+.shared:hover .shared-arr{transform:translateX(3px);color:#6366f1}
+/* FORK */
+.fork{display:flex;align-items:center;gap:10px;padding:2px 0}
+.fork-line{flex:1;height:1.5px;background:#e2e8f0;max-width:90px}
+.fork-badge{padding:6px 18px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.fork-badge.o{background:#eef2ff;color:#4338ca;border:1.5px solid #c7d2fe}
+.fork-badge.i{background:#ecfdf5;color:#065f46;border:1.5px solid #a7f3d0}
+/* TWO LANES */
+.lanes{display:grid;grid-template-columns:1fr 66px 1fr;gap:0;align-items:start}
+.lane{display:flex;flex-direction:column;gap:0;transition:opacity .3s}
+.lane.hidden{opacity:.1;pointer-events:none}
+/* LANE HEAD */
+.lane-head{padding:14px 18px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:11px;border:1.5px solid;border-bottom:none}
+.opd-lane .lane-head{background:linear-gradient(135deg,#ede9fe,#eef2ff);border-color:#c7d2fe}
+.ipd-lane .lane-head{background:linear-gradient(135deg,#d1fae5,#ecfdf5);border-color:#a7f3d0}
+.lh-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.opd-lane .lh-icon{background:#6366f1;box-shadow:0 2px 10px rgba(99,102,241,.35)}
+.ipd-lane .lh-icon{background:#059669;box-shadow:0 2px 10px rgba(5,150,105,.35)}
+.lh-title{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.opd-lane .lh-title{color:#3730a3}
+.ipd-lane .lh-title{color:#065f46}
+.lh-sub{font-size:11px;color:#64748b;margin-top:1px}
+.lh-count{margin-left:auto;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.opd-lane .lh-count{background:#6366f1}
+.ipd-lane .lh-count{background:#059669}
+/* STAGE CARD */
+.stage{background:#fff;border-left:1.5px solid;border-right:1.5px solid;border-bottom:1.5px solid;overflow:hidden;cursor:pointer;transition:box-shadow .2s,background .15s,transform .15s;position:relative}
+.stage:last-child{border-radius:0 0 14px 14px}
+.opd-lane .stage{border-color:#c7d2fe}
+.ipd-lane .stage{border-color:#a7f3d0}
+.opd-lane .stage:hover{background:#fafafe;box-shadow:0 3px 16px rgba(99,102,241,.15);z-index:2;transform:translateX(-1px)}
+.ipd-lane .stage:hover{background:#f0fdf9;box-shadow:0 3px 16px rgba(5,150,105,.15);z-index:2;transform:translateX(1px)}
+.stage-bar{height:4px}
+.stage-body{padding:13px 16px 11px}
+.stage-top{display:flex;align-items:center;gap:10px}
+.snum{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;transition:all .2s}
+.opd-lane .snum{background:#eef2ff;color:#6366f1;border:1.5px solid #c7d2fe}
+.ipd-lane .snum{background:#ecfdf5;color:#059669;border:1.5px solid #a7f3d0}
+.semoji{font-size:18px;flex-shrink:0}
+.stitle{font-size:14px;font-weight:700;color:#0f172a;flex:1}
+.ssub{font-size:11px;color:#64748b;margin-top:1px}
+.stage-badges{display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0}
+.badge{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;border:1px solid;white-space:nowrap}
+.ba{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.bn{background:#ecfeff;color:#0e7490;border-color:#a5f3fc}
+.bd{background:#ede9fe;color:#6d28d9;border-color:#ddd6fe}
+.bp{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.bl{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.bb{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.stage-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;padding:2px 8px;font-size:10px;color:#475569;font-weight:500}
+.stage-hint{font-size:10px;color:#94a3b8;text-align:right;margin-top:7px;font-style:italic}
+/* CONNECTOR */
+.conn{height:20px;display:flex;justify-content:center}
+.conn-line{width:2px;height:100%;position:relative;overflow:hidden;border-radius:2px}
+.opd-lane .conn-line{background:#c7d2fe}
+.ipd-lane .conn-line{background:#a7f3d0}
+.conn-line::after{content:'';position:absolute;width:100%;height:55%;border-radius:2px;animation:drip 2s ease-in-out infinite}
+.opd-lane .conn-line::after{background:linear-gradient(to bottom,transparent,#6366f1,transparent)}
+.ipd-lane .conn-line::after{background:linear-gradient(to bottom,transparent,#059669,transparent)}
+@keyframes drip{0%{top:-55%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:110%;opacity:0}}
+/* MID */
+.mid{display:flex;flex-direction:column;align-items:center;padding-top:78px}
+.transfer-pill{background:#fff;border:1.5px solid #c7d2fe;border-radius:10px;padding:10px 6px;text-align:center;font-size:10px;font-weight:600;color:#6366f1;width:58px;box-shadow:0 1px 4px rgba(0,0,0,.08);line-height:1.4}
+.transfer-pill span{display:block;font-size:18px;line-height:1;margin-bottom:2px}
+/* MODAL BASE */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(5px);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.22);transform:translateY(14px) scale(.98);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:11px;flex-shrink:0}
+.modal-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0}
+.modal-title{font-size:16px;font-weight:700;flex:1;letter-spacing:-.3px}
+.modal-sub{font-size:11px;color:#64748b;margin-top:1px}
+.modal-close{width:30px;height:30px;border-radius:7px;border:1px solid #e2e8f0;background:transparent;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#64748b;transition:all .15s}
+.modal-close:hover{background:#fee2e2;color:#ef4444;border-color:#fca5a5}
+.modal-body{overflow-y:auto;padding:18px 20px;flex:1}
+/* FLOW LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f1f5f9}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;padding:3px 8px}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+/* FLOW DIAGRAM */
+.flow-diagram{display:flex;flex-direction:column;align-items:center;gap:0}
+.fstep{width:100%;display:flex;justify-content:center;gap:10px}
+.fstep.split{gap:10px;align-items:stretch}
+.farrow{display:flex;justify-content:center;align-items:center;height:26px;position:relative;width:100%}
+.farrow::before{content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);width:2px;height:100%;background:linear-gradient(to bottom,#e2e8f0,#cbd5e1)}
+.farrow::after{content:'▼';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:9px;color:#94a3b8}
+/* NODE */
+.fnode{border-radius:10px;border:1.5px solid;padding:10px 13px;flex:1;max-width:400px;background:#fff;position:relative;opacity:0;animation:nodeIn .4s cubic-bezier(.4,0,.2,1) forwards}
+.fstep.split .fnode{max-width:none}
+@keyframes nodeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fnode.nl-fe{border-color:#bfdbfe;background:#eff6ff}
+.fnode.nl-api{border-color:#ddd6fe;background:#f5f3ff}
+.fnode.nl-auth{border-color:#e2e8f0;background:#f8fafc}
+.fnode.nl-svc{border-color:#a7f3d0;background:#ecfdf5}
+.fnode.nl-ext{border-color:#fde68a;background:#fffbeb}
+.fnode.nl-db{border-color:#fecaca;background:#fff5f5;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.fnode.nl-db:hover{box-shadow:0 3px 12px rgba(220,38,38,.2);transform:translateY(-2px)}
+.fnode.nl-resp{border-color:#bfdbfe;background:#eff6ff}
+.node-layer{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.nl-fe .node-layer,.nl-resp .node-layer{color:#3b82f6}
+.nl-api .node-layer{color:#7c3aed}
+.nl-auth .node-layer{color:#6b7280}
+.nl-svc .node-layer{color:#059669}
+.nl-ext .node-layer{color:#d97706}
+.nl-db .node-layer{color:#dc2626}
+.node-head{display:flex;align-items:flex-start;gap:7px;margin-bottom:4px}
+.node-icon{font-size:14px;flex-shrink:0;line-height:1.3}
+.node-title{font-size:12px;font-weight:700;color:#0f172a;line-height:1.3}
+.node-desc{font-size:11px;color:#475569;line-height:1.55;white-space:pre-line}
+.node-file{display:inline-block;margin-top:4px;font-size:10px;background:#f1f5f9;color:#6366f1;border:1px solid #e2e8f0;border-radius:4px;padding:1px 6px;font-family:'Courier New',monospace;font-weight:600}
+.db-click-hint{font-size:9px;color:#dc2626;font-weight:600;margin-top:5px;display:flex;align-items:center;gap:3px}
+.split-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;text-align:center;width:100%;margin-bottom:4px;padding:0 4px}
+/* DB WRITES BOX */
+.db-writes{background:#fff5f5;border:1.5px solid #fecaca;border-radius:9px;padding:10px 13px;margin-top:4px}
+.db-writes-title{font-size:10px;font-weight:700;color:#dc2626;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.db-row{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:#374151;margin-bottom:4px;line-height:1.4}
+.db-row:last-child{margin-bottom:0}
+.db-tag{background:#fee2e2;color:#b91c1c;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;font-family:monospace;flex-shrink:0;margin-top:1px}
+/* DB SCHEMA MODAL */
+#db-overlay .modal{max-width:820px}
+.dbt{position:absolute;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.dbt-hdr{padding:5px 10px;font-size:11px;font-weight:700;color:#fff;letter-spacing:.2px}
+.dbt-col{display:flex;align-items:center;gap:6px;padding:3px 10px;font-size:10.5px;font-family:monospace;border-top:1px solid #f1f5f9}
+.dbt-col.pk{font-weight:700;color:#d97706}
+.dbt-col.fk{color:#6366f1}
+.dbt-col.reg{color:#475569}
+.col-icon{font-size:9px;width:12px;flex-shrink:0}
+.col-type{margin-left:auto;color:#94a3b8;font-size:9.5px}
+/* FULL GRAPH MODAL */
+#fg-overlay .modal{max-width:960px}
+.fg-stage{cursor:pointer;transition:all .15s}
+.fg-stage:hover rect{filter:brightness(.92)}
+/* MISC */
+@media(max-width:900px){.lanes{grid-template-columns:1fr}.mid{display:none}.topbar{height:auto;padding:8px 14px;gap:8px}}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+</style>
+</head>
+<body>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">🏥</div>
+  <div><div class="tb-title">HMS Patient Journey</div><div class="tb-sub">DocNotes · Full OPD &amp; IPD with backend data flows</div></div>
+  <div class="tb-div"></div>
+  <div class="lane-toggle">
+    <button class="lt-btn ba" onclick="setLane('both',this)">Both</button>
+    <button class="lt-btn" onclick="setLane('opd',this)">OPD</button>
+    <button class="lt-btn" onclick="setLane('ipd',this)">IPD</button>
+  </div>
+  <div class="tb-div"></div>
+  <div class="role-bar">
+    <span style="font-size:10px;color:#94a3b8;font-weight:600">Role:</span>
+    <button class="role-chip active" onclick="filterRole('all',this)">All</button>
+    <button class="role-chip" onclick="filterRole('admin',this)">Admin</button>
+    <button class="role-chip" onclick="filterRole('nurse',this)">Nurse</button>
+    <button class="role-chip" onclick="filterRole('doctor',this)">Doctor</button>
+    <button class="role-chip" onclick="filterRole('pharma',this)">Pharmacy</button>
+    <button class="role-chip" onclick="filterRole('lab',this)">Lab</button>
+    <button class="role-chip" onclick="filterRole('billing',this)">Billing</button>
+  </div>
+  <div class="tb-div"></div>
+  <button class="fullgraph-btn" onclick="openFullGraph()">🕸 Full Backend Graph</button>
+</div>
+
+<!-- JOURNEY BAR -->
+<div class="jbar">
+  <div class="jtrack">
+    <div class="jlabel">OPD</div>
+    <div class="jpill o" onclick="hlJ(this,'reg-block')">🪪 Register</div><div class="jarr">›</div>
+    <div class="jpill o" onclick="hlJ(this,'opd-1')">📋 Intake</div><div class="jarr">›</div>
+    <div class="jpill o" onclick="hlJ(this,'opd-2')">🩺 Triage</div><div class="jarr">›</div>
+    <div class="jpill o" onclick="hlJ(this,'opd-3')">👨‍⚕️ Doctor</div><div class="jarr">›</div>
+    <div class="jpill o" onclick="hlJ(this,'opd-4')">🧪 Lab</div><div class="jarr">›</div>
+    <div class="jpill o" onclick="hlJ(this,'opd-5')">💊 Pharmacy</div><div class="jarr">›</div>
+    <div class="jpill o" onclick="hlJ(this,'opd-6')">💰 Billing</div><div class="jarr">›</div>
+    <div class="jpill o" onclick="hlJ(this,'opd-7')">✅ Close</div>
+  </div>
+  <div class="jtrack">
+    <div class="jlabel">IPD</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-1')">🛏️ Admit</div><div class="jarr">›</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-2')">🩺 Nursing</div><div class="jarr">›</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-3')">👨‍⚕️ Rounds</div><div class="jarr">›</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-4')">📦 Indents</div><div class="jarr">›</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-5')">🧪 Lab</div><div class="jarr">›</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-6')">🏥 OT</div><div class="jarr">›</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-7')">📋 D-Plan</div><div class="jarr">›</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-8')">💰 Bill</div><div class="jarr">›</div>
+    <div class="jpill i" onclick="hlJ(this,'ipd-9')">🚪 Finalize</div>
+  </div>
+</div>
+
+<!-- CANVAS -->
+<div class="canvas">
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-val" style="color:#6366f1">7</div><div class="stat-lbl">OPD Stages</div></div>
+    <div class="stat"><div class="stat-val" style="color:#059669">9</div><div class="stat-lbl">IPD Stages</div></div>
+    <div class="stat"><div class="stat-val" style="color:#f59e0b">3</div><div class="stat-lbl">Invoice States</div></div>
+    <div class="stat"><div class="stat-val" style="color:#ef4444">10</div><div class="stat-lbl">Bed Types</div></div>
+    <div class="stat"><div class="stat-val" style="color:#8b5cf6">12</div><div class="stat-lbl">RBAC Roles</div></div>
+    <div class="stat"><div class="stat-val" style="color:#0ea5e9">36</div><div class="stat-lbl">API Routers</div></div>
+  </div>
+
+  <!-- Registration shared block -->
+  <div class="shared" id="reg-block" onclick="openModal('reg')">
+    <div class="shared-head" style="background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div>
+    <div class="shared-body">
+      <div class="shared-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #fde68a">🪪</div>
+      <div style="flex:1">
+        <div class="shared-title">Patient Registration &amp; Appointment Booking</div>
+        <div class="shared-sub">Shared entry point · Multi-tenant · ABHA/ABDM · MRN generation · Consent</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        <span class="badge ba">Admin Intake</span><span class="badge" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe">Patient</span>
+      </div>
+      <div class="shared-arr" style="margin-left:12px">›</div>
+    </div>
+  </div>
+
+  <!-- Fork — matches the 3-column lane grid exactly -->
+  <div style="display:grid;grid-template-columns:1fr 66px 1fr;gap:0;padding:6px 0">
+    <div style="display:flex;justify-content:center;align-items:center">
+      <div class="fork-badge o">🟣 OPD — Outpatient</div>
+    </div>
+    <div style="display:flex;justify-content:center;align-items:center;font-size:13px;color:#cbd5e1">↔</div>
+    <div style="display:flex;justify-content:center;align-items:center">
+      <div class="fork-badge i">🟢 IPD — Inpatient</div>
+    </div>
+  </div>
+
+  <!-- Two lanes -->
+  <div class="lanes">
+    <!-- OPD -->
+    <div class="lane opd-lane" id="opd-lane">
+      <div class="lane-head">
+        <div class="lh-icon">🟣</div>
+        <div><div class="lh-title">OPD — Outpatient Flow</div><div class="lh-sub">Appointment → Consult → Pharmacy → Bill → Close</div></div>
+        <div class="lh-count">7 stages</div>
+      </div>
+      <div class="stage" id="opd-1" data-roles="admin" onclick="openModal('opd-1')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#6366f1,#818cf8)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">1</div><div class="semoji">📋</div><div style="flex:1"><div class="stitle">Admin Intake</div><div class="ssub">Stage: ADMIN_INTAKE · Visit created · Doctor assigned</div></div><div class="stage-badges"><span class="badge ba">Admin Intake</span><span class="badge ba">Admin Staff</span></div></div>
+          <div class="stage-chips"><span class="chip">POST /visits</span><span class="chip">JWT Auth</span><span class="chip">Tariff resolution</span><span class="chip">OPD card PDF</span><span class="chip">WebSocket</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="opd-2" data-roles="nurse" onclick="openModal('opd-2')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#0e7490,#06b6d4)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">2</div><div class="semoji">🩺</div><div style="flex:1"><div class="stitle">Nurse Triage</div><div class="ssub">Stage: NURSE_TRIAGE · Vitals · Chief complaint</div></div><div class="stage-badges"><span class="badge bn">Nurse</span></div></div>
+          <div class="stage-chips"><span class="chip">PATCH /boxes/{id}</span><span class="chip">vitalsValidation.ts</span><span class="chip">BP/HR/SpO2</span><span class="chip">Phase 5 sync</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="opd-3" data-roles="doctor" onclick="openModal('opd-3')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">3</div><div class="semoji">👨‍⚕️</div><div style="flex:1"><div class="stitle">Doctor Review</div><div class="ssub">Stage: DOCTOR_REVIEW · Voice AI · Prescription · ICD-10</div></div><div class="stage-badges"><span class="badge bd">Doctor</span></div></div>
+          <div class="stage-chips"><span class="chip">OpenAI Whisper</span><span class="chip">Gemini AI</span><span class="chip">_generate_prescription()</span><span class="chip">Prescription PDF</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="opd-4" data-roles="lab" onclick="openModal('opd-4')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#c2410c,#f97316)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">4</div><div class="semoji">🧪</div><div style="flex:1"><div class="stitle">Lab &amp; Radiology</div><div class="ssub">Results entry · OCR upload · DB-driven params</div></div><div class="stage-badges"><span class="badge bl">Lab Tech</span><span class="badge bl">Radiology Tech</span></div></div>
+          <div class="stage-chips"><span class="chip">POST /investigations</span><span class="chip">ocr_lab.py</span><span class="chip">lab_parameters.py</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="opd-5" data-roles="pharma" onclick="openModal('opd-5')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#065f46,#10b981)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">5</div><div class="semoji">💊</div><div style="flex:1"><div class="stitle">Pharmacy Dispense</div><div class="ssub">Stage: ADMIN_DISPATCH · FIFO batch · Invoice</div></div><div class="stage-badges"><span class="badge bp">Pharmacist</span></div></div>
+          <div class="stage-chips"><span class="chip">POST /pharmacy/dispense</span><span class="chip">_pick_batch_for_issue()</span><span class="chip">SELECT FOR UPDATE</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="opd-6" data-roles="billing" onclick="openModal('opd-6')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#92400e,#f59e0b)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">6</div><div class="semoji">💰</div><div style="flex:1"><div class="stitle">OPD Billing</div><div class="ssub">Invoice DRAFT→FINAL→PAID · TPA · Partial payments</div></div><div class="stage-badges"><span class="badge bb">Accountant</span></div></div>
+          <div class="stage-chips"><span class="chip">_resolved_catalog_pricing()</span><span class="chip">TPA settlement</span><span class="chip">Bill PDF</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="opd-7" data-roles="admin doctor" onclick="openModal('opd-7')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#1e40af,#60a5fa)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">7</div><div class="semoji">✅</div><div style="flex:1"><div class="stitle">Visit Close &amp; Dispatch</div><div class="ssub">Stage: ADMIN_DISPATCH · Discharge summary · Audit</div></div><div class="stage-badges"><span class="badge ba">Admin Staff</span><span class="badge bd">Doctor</span></div></div>
+          <div class="stage-chips"><span class="chip">Gemini discharge summary</span><span class="chip">platform_tracking.py</span><span class="chip">Audit trail</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+    </div><!-- /opd -->
+
+    <!-- Middle -->
+    <div class="mid"><div class="transfer-pill"><span>⇒</span>OPD→IPD</div></div>
+
+    <!-- IPD -->
+    <div class="lane ipd-lane" id="ipd-lane">
+      <div class="lane-head">
+        <div class="lh-icon">🟢</div>
+        <div><div class="lh-title">IPD — Inpatient Flow</div><div class="lh-sub">Admission → Nursing → Rounds → OT → Discharge</div></div>
+        <div class="lh-count">9 stages</div>
+      </div>
+      <div class="stage" id="ipd-1" data-roles="admin" onclick="openModal('ipd-1')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#6366f1,#818cf8)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">1</div><div class="semoji">🛏️</div><div style="flex:1"><div class="stitle">Admission &amp; Bed Assignment</div><div class="ssub">10 bed types · Tariff auto-resolved · Daily charges start</div></div><div class="stage-badges"><span class="badge ba">Admin Intake</span></div></div>
+          <div class="stage-chips"><span class="chip">POST /visits (IPD)</span><span class="chip">bed_management.py</span><span class="chip">409 on conflict</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="ipd-2" data-roles="nurse" onclick="openModal('ipd-2')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#0e7490,#06b6d4)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">2</div><div class="semoji">🩺</div><div style="flex:1"><div class="stitle">Nursing Care (Ongoing)</div><div class="ssub">Repeated vitals · Shift notes · Consumables to bill</div></div><div class="stage-badges"><span class="badge bn">Nurse</span></div></div>
+          <div class="stage-chips"><span class="chip">PATCH /boxes/{id}</span><span class="chip">INSERT visit_charges</span><span class="chip">Phase 5 sync</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="ipd-3" data-roles="doctor" onclick="openModal('ipd-3')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">3</div><div class="semoji">👨‍⚕️</div><div style="flex:1"><div class="stitle">Doctor Rounds (Repeated)</div><div class="ssub">DOCTOR_REVIEW · Progress notes · Consults · Orders</div></div><div class="stage-badges"><span class="badge bd">Doctor</span></div></div>
+          <div class="stage-chips"><span class="chip">rounds charge</span><span class="chip">POST /investigations</span><span class="chip">indent trigger</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="ipd-4" data-roles="pharma nurse" onclick="openModal('ipd-4')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#065f46,#10b981)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">4</div><div class="semoji">📦</div><div style="flex:1"><div class="stitle">Pharmacy Indents (IPD)</div><div class="ssub">Indent → Issue → Return · FIFO · IPD issue numbers</div></div><div class="stage-badges"><span class="badge bp">Pharmacist</span><span class="badge bn">Nurse</span></div></div>
+          <div class="stage-chips"><span class="chip">pharmacy_indents.py</span><span class="chip">_generate_unique_ipd_issue_no()</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="ipd-5" data-roles="lab" onclick="openModal('ipd-5')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#c2410c,#f97316)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">5</div><div class="semoji">🧪</div><div style="flex:1"><div class="stitle">Lab (IPD — Serial)</div><div class="ssub">Repeated orders · Serial monitoring · Critical alerts</div></div><div class="stage-badges"><span class="badge bl">Lab Tech</span></div></div>
+          <div class="stage-chips"><span class="chip">serial labs</span><span class="chip">lab_parameters.py</span><span class="chip">phase 5 doc sync</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="ipd-6" data-roles="doctor nurse" onclick="openModal('ipd-6')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#be185d,#f472b6)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">6</div><div class="semoji">🏥</div><div style="flex:1"><div class="stitle">Operation Theatre</div><div class="ssub">OT booking · Surgery packages · Anesthesia · Charges</div></div><div class="stage-badges"><span class="badge bd">Surgeon</span><span class="badge bn">OT Nurse</span></div></div>
+          <div class="stage-chips"><span class="chip">OT packages catalog</span><span class="chip">INSERT visit_charges</span><span class="chip">OT notes doc</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="ipd-7" data-roles="doctor admin" onclick="openModal('ipd-7')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#1e40af,#60a5fa)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">7</div><div class="semoji">📋</div><div style="flex:1"><div class="stitle">Discharge Planning</div><div class="ssub">AI discharge summary · Discharge Rx · Follow-up</div></div><div class="stage-badges"><span class="badge bd">Doctor</span><span class="badge ba">Admin Staff</span></div></div>
+          <div class="stage-chips"><span class="chip">Gemini summary</span><span class="chip">INSERT visit_documents</span><span class="chip">Discharge PDF</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="ipd-8" data-roles="billing" onclick="openModal('ipd-8')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#92400e,#f59e0b)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">8</div><div class="semoji">💰</div><div style="flex:1"><div class="stitle">Final IPD Billing</div><div class="ssub">Full cost aggregation · TPA · Partial payments</div></div><div class="stage-badges"><span class="badge bb">Accountant</span></div></div>
+          <div class="stage-chips"><span class="chip">_build_ipd_pdf_context()</span><span class="chip">bed rent calc</span><span class="chip">TPA claim</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+      <div class="conn"><div class="conn-line"></div></div>
+      <div class="stage" id="ipd-9" data-roles="admin billing" onclick="openModal('ipd-9')">
+        <div class="stage-bar" style="background:linear-gradient(90deg,#065f46,#34d399)"></div>
+        <div class="stage-body">
+          <div class="stage-top"><div class="snum">9</div><div class="semoji">🚪</div><div style="flex:1"><div class="stitle">Discharge Finalization</div><div class="ssub">finalize_discharge() · Bed released · ABDM · Audit</div></div><div class="stage-badges"><span class="badge ba">Admin</span><span class="badge bb">Accountant</span></div></div>
+          <div class="stage-chips"><span class="chip">domain_services/discharge.py</span><span class="chip">UPDATE beds</span><span class="chip">Break Glass log</span></div>
+          <div class="stage-hint">Click to view backend data flow →</div>
+        </div>
+      </div>
+    </div><!-- /ipd -->
+  </div><!-- /lanes -->
+
+  <!-- Post-Discharge -->
+  <div class="shared" onclick="openModal('post')">
+    <div class="shared-head" style="background:linear-gradient(90deg,#0ea5e9,#6366f1)"></div>
+    <div class="shared-body">
+      <div class="shared-icon" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px solid #bfdbfe">📊</div>
+      <div>
+        <div class="shared-title">Post-Discharge — Analytics, Platform Tracking &amp; Follow-up</div>
+        <div class="shared-sub">Shared across OPD &amp; IPD · Analytics dashboard · Ask AI · Follow-up queue</div>
+      </div>
+      <div style="display:flex;gap:5px;margin-left:auto;flex-shrink:0">
+        <span class="badge ba">Platform Admin</span><span class="badge bd">Doctor</span>
+      </div>
+      <div class="shared-arr">›</div>
+    </div>
+  </div>
+</div><!-- /canvas -->
+<!-- BACKEND FLOW MODAL -->
+<div class="overlay" id="flow-overlay" onclick="closeFlowOutside(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-dot" id="flow-dot"></div>
+      <div style="flex:1"><div class="modal-title" id="flow-title"></div><div class="modal-sub" id="flow-sub"></div></div>
+      <button class="modal-close" onclick="closeFlow()">✕</button>
+    </div>
+    <div class="modal-body" id="flow-body"></div>
+  </div>
+</div>
+
+<!-- DB SCHEMA MODAL -->
+<div class="overlay" id="db-overlay" onclick="closeDbOutside(event)">
+  <div class="modal" style="max-width:820px">
+    <div class="modal-hdr">
+      <div class="modal-dot" style="background:#dc2626"></div>
+      <div style="flex:1"><div class="modal-title" id="db-title"></div><div class="modal-sub">Table relationships · Click any table for column details</div></div>
+      <button class="modal-close" onclick="closeDb()">✕</button>
+    </div>
+    <div class="modal-body" id="db-body" style="overflow:auto"></div>
+  </div>
+</div>
+
+<!-- FULL GRAPH MODAL -->
+<div class="overlay" id="fg-overlay" onclick="closeFgOutside(event)">
+  <div class="modal" style="max-width:1000px">
+    <div class="modal-hdr">
+      <div class="modal-dot" style="background:linear-gradient(135deg,#6366f1,#059669)"></div>
+      <div style="flex:1"><div class="modal-title">Full HMS Backend Architecture Graph</div><div class="modal-sub">All stages · Click any node to open its backend flow</div></div>
+      <button class="modal-close" onclick="closeFg()">✕</button>
+    </div>
+    <div class="modal-body" id="fg-body" style="overflow:auto;padding:16px"></div>
+  </div>
+</div>
+<script>
+/* ── LAYER CONFIG ──────────────────────── */
+const L={
+  fe:{cls:'nl-fe',lbl:'Frontend',col:'#3b82f6'},
+  api:{cls:'nl-api',lbl:'API Router',col:'#7c3aed'},
+  auth:{cls:'nl-auth',lbl:'Auth/RBAC',col:'#6b7280'},
+  svc:{cls:'nl-svc',lbl:'Service Layer',col:'#059669'},
+  ext:{cls:'nl-ext',lbl:'External API',col:'#d97706'},
+  db:{cls:'nl-db',lbl:'Database',col:'#dc2626'},
+  resp:{cls:'nl-resp',lbl:'Response',col:'#3b82f6'}
+};
+
+/* ── FLOWS DATA ────────────────────────── */
+const FLOWS={
+'reg':{title:'Patient Registration',sub:'patients.py · security.py · dependencies.py',color:'#f59e0b',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Browser: Registration Form',d:'Admin fills name, DOB, gender, phone, address\nConsent checkbox + privacy notice required\nOptional: ABHA number entry'}]},
+{n:[{l:'api',ic:'⚡',t:'POST /patients',d:'app/routers/patients.py → create_patient()',f:'app/routers/patients.py'}]},
+{n:[{l:'auth',ic:'🔐',t:'JWT Auth + RBAC',d:'get_current_user() decodes HS256 JWT\nrequire_permissions("patients.create")\n12h token expiry enforced',f:'app/dependencies.py'}]},
+{n:[{l:'svc',ic:'🏢',t:'get_tenant_context()',d:'clinic_id extracted from JWT claims\nAll DB queries scoped to this clinic_id'}]},
+{split:true,n:[
+{l:'svc',ic:'🪪',t:'_generate_mrn()',d:'Sequential MRN per clinic\nAuto-increment, formatted via uhidFormat.ts'},
+{l:'svc',ic:'🇮🇳',t:'Aadhaar Encrypt (if ABHA)',d:'security.py → encrypt(aadhaar)\nAES encryption at rest'}
+]},
+{n:[{l:'db',ic:'🗄️',t:'INSERT HMS.patients',d:'domain_models/patient.py → Patient model\nScoped to clinic_id · Transaction committed',f:'app/domain_models/patient.py',db:'reg'}]},
+{n:[{l:'svc',ic:'🔄',t:'_sync_patient_phase2_projection()',d:'Projection table updated for fast queue lookups'}]},
+{n:[{l:'resp',ic:'✅',t:'201 Created → PatientRead',d:'Pydantic schema → JSON · MRN returned to frontend'}]}
+],
+dbw:['INSERT HMS.patients (patient_id, mrn, name, dob, clinic_id, aadhaar_enc)','INSERT HMS.patient_phase2_projections (mrn, phone, name_search, clinic_id)']},
+
+'opd-1':{title:'Admin Intake — Visit Created',sub:'visits.py · visit_tariff.py · pdf_generators · realtime.py',color:'#6366f1',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Browser: Create Visit Form',d:'Admin selects patient by MRN search\nChooses doctor, department, visit category\nConsent + privacy notice required'}]},
+{n:[{l:'api',ic:'⚡',t:'POST /visits',d:'visits.py → create_visit()\nconsent_for_treatment required\nvisit_category required for OPD',f:'app/routers/visits.py:2363'}]},
+{n:[{l:'auth',ic:'🔐',t:'JWT + RBAC + Tenant Context',d:'get_current_user() + get_tenant_context()\nclinic_id scoped from JWT claims'}]},
+{n:[{l:'svc',ic:'💲',t:'_resolve_visit_tariff_class_for_visit()',d:'visit_tariff.py reads assigned_doctor_id\nPer-doctor tariff overrides via doctor_rate_sync.py',f:'app/domain_services/visit_tariff.py'}]},
+{n:[{l:'db',ic:'🗄️',t:'INSERT HMS.visits',d:'stage=ADMIN_INTAKE · visit_type=OPD\nclinic_id, assigned_doctor_id, tariff_class',f:'app/domain_models/care_flow.py',db:'opd-1'}]},
+{split:true,n:[
+{l:'svc',ic:'📄',t:'OPD Card PDF',d:'pdf_generators/opd_template.py\nPatient name, MRN, doctor, date → PDF bytes'},
+{l:'ext',ic:'📡',t:'WebSocket Broadcast',d:'realtime.py → broadcast("visit_created")\nAll queue screens refresh instantly'}
+]},
+{n:[{l:'resp',ic:'✅',t:'201 Created → VisitRead',d:'stage:"ADMIN_INTAKE", visit_id, tariff_class\nFrontend adds patient to queue table'}]}
+],
+dbw:['INSERT HMS.visits (visit_id, patient_id, clinic_id, stage=ADMIN_INTAKE, tariff_class)','INSERT HMS.visit_phase3_projections (visit_id, stage, patient_name)']},
+
+'opd-2':{title:'Nurse Triage — Vitals & Notes',sub:'visits.py · vitalsValidation.ts · clinical_audit',color:'#0e7490',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Browser: Vitals Form',d:'Nurse enters BP, HR, SpO2, Temp, weight, height\nChief complaint, allergies\nValidated client-side by vitalsValidation.ts'}]},
+{n:[{l:'api',ic:'⚡',t:'PATCH /boxes/{visit_id}',d:'visits.py → update_visit()\nJSON body: vitals dict + notes + stage',f:'app/routers/visits.py'}]},
+{n:[{l:'auth',ic:'🔐',t:'_allowed_for_role(NURSE, NURSE_TRIAGE)',d:'Role-stage matrix: Nurse allowed in ADMIN_INTAKE, NURSE_TRIAGE, DOCTOR_REVIEW',f:'app/routers/visits.py:282'}]},
+{n:[{l:'svc',ic:'🔒',t:'SELECT HMS.visits FOR UPDATE',d:'Row-level lock prevents concurrent writes\nDeadlock-safe via asyncpg'}]},
+{n:[{l:'svc',ic:'📊',t:'_ensure_vitals_dict()',d:'Normalises vitals payload\nAdds missing keys with None defaults\nBMI auto-computed from height + weight',f:'app/routers/visits.py:1267'}]},
+{n:[{l:'db',ic:'🗄️',t:'UPDATE HMS.visits + audit',d:'vitals JSON column updated · stage=NURSE_TRIAGE\nINSERT HMS.clinical_audit (who, what, old→new)',f:'app/routers/visits.py:1282',db:'opd-2'}]},
+{n:[{l:'svc',ic:'🔄',t:'_sync_visit_phase5_projection()',d:'Phase 5 vital_rows materialized for fast reads',f:'app/routers/visits.py:436'}]},
+{n:[{l:'resp',ic:'✅',t:'200 OK → VisitRead',d:'stage:"NURSE_TRIAGE" · Updated vitals in response'}]}
+],
+dbw:['UPDATE HMS.visits SET vitals=?, stage=NURSE_TRIAGE WHERE visit_id=?','INSERT HMS.clinical_audit (visit_id, changed_by, old_stage, new_stage)','UPDATE HMS.visit_phase5_projections (vital_rows)']},
+
+'opd-3':{title:'Doctor Review — Voice AI + Prescription',sub:'visits.py · OpenAI Whisper · Gemini AI · visit_documents',color:'#7c3aed',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Browser: VisitCardShell.tsx',d:'Doctor sees patient card (15,606 line component)\nVoice record button OR manual SOAP notes\nAI assist button available',f:'HMS/components/visit-card/VisitCardShell.tsx'}]},
+{split:true,lbl:'Path A — Voice Dictation',n:[
+{l:'fe',ic:'🎙️',t:'MediaRecorder API',d:'Browser captures audio as webm/opus blob\nDoctor records consultation notes'},
+{l:'fe',ic:'📝',t:'Manual Notes Path',d:'Doctor types SOAP notes directly\nICD-10 search · Gemini AI assist'}
+]},
+{n:[{l:'api',ic:'⚡',t:'POST /boxes/{visit_id}/voice-notes',d:'Multipart form: audio bytes + role param\n_allowed_for_role(DOCTOR, DOCTOR_REVIEW)',f:'app/routers/visits.py:1017'}]},
+{n:[{l:'svc',ic:'💾',t:'_write_voice_file()',d:'Audio saved to disk: visits/{visit_id}/voice/\nFile path stored in voice_notes record',f:'app/routers/visits.py:885'}]},
+{n:[{l:'ext',ic:'🤖',t:'OpenAI Whisper API',d:'POST https://api.openai.com/v1/audio/transcriptions\nModel: whisper-1 · Indian locale hint\nReturns: { text: "patient complains of..." }',f:'app/routers/visits.py:956'}]},
+{n:[{l:'svc',ic:'🔄',t:'_invoke_voice_agent()',d:'Prompt: transcript + visit_context + role\nPOST Gemini API → structured JSON response',f:'app/routers/visits.py:960'}]},
+{n:[{l:'ext',ic:'✨',t:'Gemini API Response',d:'Returns JSON:\n{ vitals:{bp,hr}, diagnosis:"Hypertension",\n  medications:[{name,dose,frequency,duration}] }'}]},
+{n:[{l:'svc',ic:'🔀',t:'_apply_voice_agent_result()',d:'Maps Gemini JSON → visit attributes\nVitals merged · Medications normalized',f:'app/routers/visits.py:970'}]},
+{split:true,lbl:'Path B — Prescription',n:[
+{l:'svc',ic:'📋',t:'_generate_prescription()',d:'_collect_visit_context() builds prompt\nGemini API → {medications:[...]}\n_normalize_medication_list()\n_match_catalog_medication() → fuzzy match',f:'app/routers/visits.py:1059'},
+{l:'svc',ic:'📄',t:'_build_prescription_pdf()',d:'Assembles: patient, doctor, meds\nPDF template (clinic letterhead)\n_persist_prescription_document()\n_send_prescription_email() optional'}
+]},
+{n:[{l:'db',ic:'🗄️',t:'DB Writes (all async)',d:'UPDATE HMS.visits: notes, diagnosis, stage=DOCTOR_REVIEW\nINSERT HMS.voice_notes · INSERT HMS.visit_documents\nINSERT HMS.clinical_audit',f:'app/domain_models/care_flow.py',db:'opd-3'}]},
+{n:[{l:'resp',ic:'✅',t:'200 OK → VoiceNoteRead + VisitRead',d:'Transcript + applied changes returned\nPrescription PDF available for download'}]}
+],
+dbw:['INSERT HMS.voice_notes (visit_id, file_path, transcript, agent_payload)','UPDATE HMS.visits SET notes=?, vitals=?, stage=DOCTOR_REVIEW','INSERT HMS.visit_documents (type=prescription, pdf_bytes)','INSERT HMS.clinical_audit (…)']},
+
+'opd-4':{title:'Lab & Radiology — Orders & Results',sub:'visits.py · lab_parameters.py · ocr_lab.py',color:'#c2410c',
+steps:[
+{split:true,n:[
+{l:'fe',ic:'🔬',t:'Doctor Orders Lab Test',d:'Select test from list\nPOST /boxes/{id}/investigations\nLinked to visit, status=ordered'},
+{l:'fe',ic:'📷',t:'OCR Upload (External Report)',d:'Upload scanned report image\nPOST /ocr-lab/extract\nImage bytes as multipart'}
+]},
+{split:true,n:[
+{l:'api',ic:'⚡',t:'POST /boxes/{id}/investigations',d:'INSERT HMS.investigations [status=ordered]\nstage_enum captured at order time',f:'app/routers/visits.py'},
+{l:'api',ic:'⚡',t:'POST /ocr-lab/extract',d:'ocr_lab.py processes image\nOCR → structured JSON → test fields',f:'app/routers/ocr_lab.py'}
+]},
+{n:[{l:'svc',ic:'📊',t:'lab_parameters.py Validation',d:'DB-driven params per clinic (Phases A–E)\nReference ranges per parameter\nAbnormal values flagged',f:'app/routers/lab_parameters.py'}]},
+{n:[{l:'api',ic:'⚡',t:'PATCH /investigations/{id} (Lab Tech)',d:'Results entered manually\nValidated vs reference ranges\nUPDATE HMS.investigations [status=resulted]'}]},
+{n:[{l:'db',ic:'🗄️',t:'DB Writes',d:'UPDATE HMS.investigations: results, status=resulted\nINSERT HMS.visit_documents: lab report\nINSERT HMS.visit_charges: lab charge',db:'opd-4'}]},
+{n:[{l:'svc',ic:'🔄',t:'_sync_investigation_phase5_result_document()',d:'Phase 5 projection updated\nResults visible in doctor\'s visit card'}]},
+{n:[{l:'resp',ic:'✅',t:'Results Available',d:'Abnormal values highlighted in UI\nLab charges added to visit bill'}]}
+],
+dbw:['INSERT HMS.investigations (visit_id, test_type, ordered_by, status=ordered)','UPDATE HMS.investigations SET results=?, status=resulted','INSERT HMS.visit_documents (type=lab_report, ocr_payload)']},
+
+'opd-5':{title:'Pharmacy Dispense — Stock & Invoice',sub:'pharmacy.py · PharmacyDispenseLog · pharmacy_ledger',color:'#065f46',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Browser: Dispense Form',d:'Pharmacist sees prescription from doctor visit\nMedicineAutocomplete.tsx for drug search\nQuantity entry per line item',f:'HMS/components/MedicineAutocomplete.tsx'}]},
+{n:[{l:'api',ic:'⚡',t:'POST /pharmacy/dispense',d:'pharmacy.py → dispense_medication()\nJWT + RBAC: PHARMACIST role required',f:'app/routers/pharmacy.py:806'}]},
+{n:[{l:'svc',ic:'🔒',t:'_get_stock_for_update()',d:'SELECT … FOR UPDATE → row-level lock\nPrevents race conditions on same batch',f:'app/routers/pharmacy.py:279'}]},
+{n:[{l:'svc',ic:'📦',t:'_pick_batch_for_issue()',d:'FIFO: earliest expiry batch selected first\nRaises 400 if qty_remaining < requested',f:'app/routers/pharmacy.py:338'}]},
+{n:[{l:'svc',ic:'📊',t:'_compute_pharmacy_dispense_amounts()',d:'gross = qty × unit_price\nDiscount % applied → invoice_discount_percent field\nTax (GST) computed in minor units (paise)',f:'app/routers/pharmacy.py:273'}]},
+{split:true,n:[
+{l:'db',ic:'🗄️',t:'UPDATE HMS.pharmacy_item_batches',d:'qty_remaining -= dispensed_qty\nAtomic within transaction',db:'opd-5'},
+{l:'db',ic:'🗄️',t:'INSERT dispense log + ledger',d:'INSERT HMS.pharmacy_dispense_log\nINSERT HMS.pharmacy_ledger (type=DISPENSE)\nUPSERT HMS.pharmacy_visit_invoice',db:'opd-5'}
+]},
+{n:[{l:'svc',ic:'✅',t:'_commit_on_success()',d:'All writes committed atomically\nRollback on any exception',f:'app/routers/pharmacy.py:182'}]},
+{n:[{l:'resp',ic:'✅',t:'201 Created → PharmacyDispenseRead',d:'Invoice totals returned\nPharmacy invoice linked to visit billing'}]}
+],
+dbw:['UPDATE HMS.pharmacy_item_batches SET qty_remaining=qty_remaining-?','INSERT HMS.pharmacy_dispense_log (visit_id, batch_id, qty, gross, net, tax)','INSERT/UPDATE HMS.pharmacy_visit_invoice (visit_id, total_minor, discount_percent)','INSERT HMS.pharmacy_ledger (type=DISPENSE, qty_change)']},
+
+'opd-6':{title:'OPD Billing — Invoice & Payment',sub:'billing.py · billing_routes/ · visit_tariff.py',color:'#92400e',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Browser: Billing Page',d:'Accountant opens billing for OPD visit\nAll charge sections loaded'}]},
+{n:[{l:'api',ic:'⚡',t:'GET /billing/invoices/{visit_id}',d:'billing.py → get_invoice()\nFetches all line items for visit',f:'app/routers/billing.py'}]},
+{n:[{l:'svc',ic:'💲',t:'Tariff & Catalog Resolution',d:'_resolve_visit_tariff_class_for_visit()\n_resolved_catalog_pricing() → unit prices\nCatalogPickerModal for bulk items',f:'app/routers/billing.py:156'}]},
+{n:[{l:'svc',ic:'📊',t:'_invoice_state()',d:'Aggregates: consultation + investigations\n+ services + pharmacy + discount %',f:'app/routers/billing.py:203'}]},
+{n:[{l:'db',ic:'🗄️',t:'INSERT/UPDATE HMS.invoices',d:'status=DRAFT → editable\nAll line items as JSON\nDiscount % + tariff_class stored',db:'opd-6'}]},
+{split:true,lbl:'Payment Sub-flow',n:[
+{l:'api',ic:'⚡',t:'POST /billing/payments',d:'mode: Cash/UPI/Card/NEFT\n_generate_payment_bill_no() → sequential\nINSERT HMS.payments'},
+{l:'svc',ic:'💰',t:'_aggregate_payment_amounts()',d:'If total_paid >= invoice_total:\n→ UPDATE status=PAID\n_build_invoice_payments_response()'}
+]},
+{split:true,lbl:'Settlement',n:[
+{l:'svc',ic:'🏦',t:'TPA / Insurance',d:'Pre-auth number stored\nApproved amount reconciled\nPatient co-pay = total - tpa_approved'},
+{l:'svc',ic:'🖨️',t:'Bill PDF',d:'_build_ipd_pdf_context()\nClinic letterhead + all items\nPrint / email / download'}
+]},
+{n:[{l:'resp',ic:'✅',t:'Invoice PAID → Visit Closeable',d:'status=PAID · receipt generated · PDF ready'}]}
+],
+dbw:['INSERT/UPDATE HMS.invoices (visit_id, line_items_json, total_minor, status=DRAFT)','INSERT HMS.payments (invoice_id, amount, mode, bill_no)','UPDATE HMS.invoices SET status=PAID']},
+
+'opd-7':{title:'Visit Close & Admin Dispatch',sub:'visits.py · platform_tracking.py · realtime.py',color:'#1e40af',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Admin/Doctor: Close Visit',d:'Invoice confirmed PAID\nDischarge summary finalized'}]},
+{n:[{l:'api',ic:'⚡',t:'POST /boxes/{visit_id}/stage/ADMIN_DISPATCH',d:'visits.py → change_stage()\n_allowed_for_role check: ADMIN, DOCTOR, PHARMACIST',f:'app/routers/visits.py:2941'}]},
+{n:[{l:'ext',ic:'✨',t:'Gemini: AI Discharge Summary',d:'If no discharge_summary yet:\nGemini called with full visit context\nSummary: diagnosis, treatment, follow-up',f:'app/routers/ai_assistant.py:339'}]},
+{n:[{l:'db',ic:'🗄️',t:'UPDATE HMS.visits',d:'stage=ADMIN_DISPATCH\ndischarge_status=COMPLETED\ndischarge_summary stored',db:'opd-7'}]},
+{split:true,n:[
+{l:'svc',ic:'📝',t:'_audit_visit_change()',d:'INSERT HMS.clinical_audit\nStage transition: ADMIN_DISPATCH recorded'},
+{l:'ext',ic:'📡',t:'Platform Tracking',d:'platform_tracking.py → track_event()\nINSERT HMS.platform_events\nWebSocket: patient exits queue'}
+]},
+{n:[{l:'resp',ic:'✅',t:'200 OK → VisitRead (closed)',d:'stage:"ADMIN_DISPATCH"\ndischarge_status:"COMPLETED"'}]}
+],
+dbw:['UPDATE HMS.visits SET stage=ADMIN_DISPATCH, discharge_status=COMPLETED, discharge_summary=?','INSERT HMS.clinical_audit (stage_change=ADMIN_DISPATCH)','INSERT HMS.platform_events (event=visit_closed)']},
+
+'ipd-1':{title:'IPD Admission & Bed Assignment',sub:'visits.py · ipd.py · bed_management.py',color:'#6366f1',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Browser: IpdAdmissionForm',d:'Select available bed\nAttach documents (validated types)\nAssign treating doctor + admission diagnosis'}]},
+{n:[{l:'api',ic:'⚡',t:'POST /visits [visit_type=IPD]',d:'Or OPD → TRANSFERRED → new IPD visit\nsource_visit.discharge_status="TRANSFERRED"',f:'app/routers/visits.py:2565'}]},
+{n:[{l:'svc',ic:'🛏️',t:'bed_management.py: Availability Check',d:'SELECT HMS.beds WHERE bed_id=? FOR UPDATE\nIf bed.status != "available" → 409 Conflict',f:'app/routers/bed_management.py'}]},
+{n:[{l:'svc',ic:'💲',t:'Tariff Class from Bed Type',d:'GW ₹1,200/night → ICU ₹6,500/night\n_get_active_bed_tariff_context() resolves rates',f:'app/routers/billing.py:133'}]},
+{split:true,n:[
+{l:'db',ic:'🗄️',t:'INSERT HMS.visits (IPD)',d:'visit_type=IPD · stage=ADMIN_INTAKE\ntariff_class · admission_date',db:'ipd-1'},
+{l:'db',ic:'🗄️',t:'INSERT HMS.ipd_admissions + UPDATE beds',d:'bed_id, admission_date, admitting_doctor\nUPDATE HMS.beds SET status=occupied',db:'ipd-1'}
+]},
+{n:[{l:'svc',ic:'💰',t:'Daily Charges Begin',d:'Bed rent accrual starts\nNursing charge per day\nCharges → HMS.visit_charges as they accrue'}]},
+{n:[{l:'resp',ic:'✅',t:'201 Created → VisitRead (IPD)',d:'visit_type:"IPD", bed_id, admission_id\nFrontend shows in ward view'}]}
+],
+dbw:['INSERT HMS.visits (visit_type=IPD, stage=ADMIN_INTAKE, tariff_class)','INSERT HMS.ipd_admissions (visit_id, bed_id, admission_date)','UPDATE HMS.beds SET status=occupied, visit_id=?']},
+
+'ipd-2':{title:'Nursing Care — Vitals & Consumables',sub:'visits.py · domain_models/care_flow.py',color:'#0e7490',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Nurse: Shift Entry',d:'Vitals for current shift\nNursing notes\nConsumables used: IV set, O2, injections'}]},
+{n:[{l:'api',ic:'⚡',t:'PATCH /boxes/{visit_id} (repeated)',d:'Multiple calls per shift\n_allowed_for_role(NURSE, NURSE_TRIAGE)'}]},
+{n:[{l:'svc',ic:'📊',t:'Vitals Accumulation',d:'_ensure_vitals_dict() normalises entry\nVitals history appended (not replaced)\nBMI recalculated'}]},
+{n:[{l:'svc',ic:'💉',t:'Consumables → Charges',d:'billing.py → INSERT HMS.visit_charges\nIV Set, Syringes, O2 per hour, Dressings\nAll add to running IPD bill'}]},
+{n:[{l:'db',ic:'🗄️',t:'DB Writes',d:'UPDATE HMS.visits: vitals, nursing_notes\nINSERT HMS.visit_charges: consumable entries\nINSERT HMS.clinical_audit: shift notes',db:'ipd-2'}]},
+{n:[{l:'resp',ic:'✅',t:'200 OK → VisitRead',d:'Doctor sees full vitals trend in rounds\nConsumables accumulate on IPD bill'}]}
+],
+dbw:['UPDATE HMS.visits SET vitals=?, nursing_notes=?','INSERT HMS.visit_charges (type=consumable, item, qty, unit_price)','INSERT HMS.clinical_audit (nursing_note_entry)']},
+
+'ipd-3':{title:'Doctor Rounds — Progress Notes & Orders',sub:'visits.py · pharmacy_indents.py · ai_assistant.py',color:'#7c3aed',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Doctor: Daily Round Entry',d:'Opens patient IPD card\nProgress note for the day\nNew investigations or medications'}]},
+{n:[{l:'api',ic:'⚡',t:'PATCH /boxes/{visit_id}',d:'_allowed_for_role(DOCTOR, DOCTOR_REVIEW)\nProgress note appended'}]},
+{split:true,n:[
+{l:'svc',ic:'💰',t:'Rounds Charge to Bill',d:'billing.py → INSERT HMS.visit_charges\nType: DV-ROUNDS (₹600/round)\nPer-doctor rate override applies'},
+{l:'ext',ic:'✨',t:'AI Note Assistance',d:'ai_assistant.py → Gemini\nSuggests updated diagnosis + plan\nDoctor reviews before saving'}
+]},
+{n:[{l:'api',ic:'⚡',t:'POST /pharmacy-indents/requests',d:'Doctor medication → indent (NOT direct dispense)\npharmacy_indents.py → create_indent_request()',f:'app/routers/pharmacy_indents.py'}]},
+{n:[{l:'db',ic:'🗄️',t:'DB Writes',d:'UPDATE HMS.visits: progress_notes\nINSERT HMS.visit_charges: rounds charge\nINSERT HMS.investigations: new orders\nINSERT HMS.pharmacy_indent_requests',db:'ipd-3'}]},
+{n:[{l:'resp',ic:'✅',t:'200 OK → VisitRead',d:'Progress note visible · Indent raised for pharmacy'}]}
+],
+dbw:['UPDATE HMS.visits SET notes=? (progress appended)','INSERT HMS.visit_charges (type=DV-ROUNDS)','INSERT HMS.investigations (test_type, status=ordered)','INSERT HMS.pharmacy_indent_requests (visit_id, medicines_json, status=pending)']},
+
+'ipd-4':{title:'Pharmacy Indents — Issue & Return',sub:'pharmacy_indents.py · PharmacyIPDIssue · pharmacy_ledger',color:'#065f46',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Ward: PharmacyIndentsPage.tsx',d:'Nurse selects medicines + quantities\nLinked to IPD visit',f:'HMS/components/PharmacyIndentsPage.tsx'}]},
+{n:[{l:'api',ic:'⚡',t:'POST /pharmacy-indents/requests',d:'INSERT HMS.pharmacy_indent_requests\nstatus=pending · Pharmacist queue updated',f:'app/routers/pharmacy_indents.py'}]},
+{n:[{l:'svc',ic:'🔒',t:'_get_stock_for_update()',d:'SELECT FOR UPDATE → atomic lock\nQty verified >= requested'}]},
+{n:[{l:'svc',ic:'📦',t:'_pick_batch_for_issue() + _record_ledger()',d:'FIFO batch · INSERT HMS.pharmacy_ledger\ntype=IPD_ISSUE, qty_change=-N'}]},
+{n:[{l:'svc',ic:'🔢',t:'_generate_unique_ipd_issue_no()',d:'Sequential issue number per clinic\nFormat: IPD-{year}-{sequence}',f:'app/routers/pharmacy.py:490'}]},
+{split:true,n:[
+{l:'db',ic:'🗄️',t:'UPDATE HMS.pharmacy_item_batches',d:'qty_remaining -= issued_qty\nAtomic commit',db:'ipd-4'},
+{l:'db',ic:'🗄️',t:'INSERT HMS.pharmacy_ipd_issues',d:'issue_number, visit_id, batch_id, qty\nUPDATE indent_requests status=issued',db:'ipd-4'}
+]},
+{n:[{l:'resp',ic:'✅',t:'200 OK → IPD Issue Record',d:'Issue number returned · Stock decremented\npatientIndents.tsx updates status'}]}
+],
+dbw:['INSERT HMS.pharmacy_indent_requests (visit_id, medicines_json)','INSERT HMS.pharmacy_ipd_issues (indent_id, issue_no, batch_id, qty)','UPDATE HMS.pharmacy_item_batches SET qty_remaining=qty_remaining-?','INSERT HMS.pharmacy_ledger (type=IPD_ISSUE, qty_change)']},
+
+'ipd-5':{title:'IPD Lab — Serial Monitoring',sub:'visits.py · lab_parameters.py · ocr_lab.py',color:'#c2410c',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Doctor Orders During Rounds',d:'Serial tests: CBC daily, LFT weekly\nAll linked to same IPD visit_id'}]},
+{n:[{l:'api',ic:'⚡',t:'POST /boxes/{visit_id}/investigations (×N)',d:'Multiple orders accumulate on IPD visit\nEach order: unique investigation_id'}]},
+{n:[{l:'svc',ic:'🧬',t:'lab_parameters.py — Per-Clinic Params',d:'Phases A–E DB-driven system\nReference ranges per age/gender\nAbnormal thresholds configured',f:'app/routers/lab_parameters.py'}]},
+{split:true,n:[
+{l:'api',ic:'⚡',t:'Manual Entry (Lab Tech)',d:'PATCH /investigations/{id}\nValidated vs reference range\nAbnormal flag set'},
+{l:'api',ic:'📷',t:'OCR Upload',d:'POST /ocr-lab/extract\nImage → JSON → mapped to investigation'}
+]},
+{n:[{l:'db',ic:'🗄️',t:'DB Writes',d:'UPDATE HMS.investigations: results, status=resulted\nINSERT HMS.visit_documents: lab report\nINSERT HMS.visit_charges: lab charge',db:'ipd-5'}]},
+{n:[{l:'resp',ic:'✅',t:'Serial Results Visible',d:'Time-series trend in doctor view\nCritical values alerted · Lab charges on IPD bill'}]}
+],
+dbw:['INSERT HMS.investigations (visit_id, test_type, status=ordered) × N','UPDATE HMS.investigations SET results=?, status=resulted','INSERT HMS.visit_charges (type=investigation, amount)']},
+
+'ipd-6':{title:'Operation Theatre — Surgery & Charges',sub:'billing.py · visit_charges · visit_documents',color:'#be185d',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'OT Booking + Package Selection',d:'Surgeon selects surgery package from catalog\nAssigns anesthetist · Pre-op checklist'}]},
+{n:[{l:'api',ic:'⚡',t:'OT Charge → billing.py',d:'POST /billing/invoices/{id}/lines\nCatalogPickerModal for package selection',f:'app/routers/billing.py'}]},
+{n:[{l:'svc',ic:'💊',t:'Surgery Package from Catalog',d:'Minor OT ₹8,000 · Major OT ₹25,000\nC-Section ₹45,000 · Appendectomy ₹60,000\nOrtho Fixation ₹80,000 · All overrideable'}]},
+{n:[{l:'db',ic:'🗄️',t:'INSERT HMS.visit_charges (OT)',d:'type=OT · package_code · amount\nSurgeon ID · linked to admission_id',db:'ipd-6'}]},
+{n:[{l:'api',ic:'⚡',t:'OT Notes → visit_documents',d:'POST /boxes/{visit_id}/documents\nTypes: operative_note, anesthesia_note\nINSERT HMS.visit_documents'}]},
+{n:[{l:'resp',ic:'✅',t:'OT Charges on IPD Invoice',d:'Package charges in OT tab\nEditable with discount % by accountant'}]}
+],
+dbw:['INSERT HMS.visit_charges (type=OT, package_code, amount, surgeon_id)','INSERT HMS.visit_documents (type=operative_note)','INSERT HMS.visit_documents (type=anesthesia_note)']},
+
+'ipd-7':{title:'Discharge Planning — Summary & Rx',sub:'visits.py · ai_assistant.py · Gemini · pdf_generators',color:'#1e40af',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Doctor Sets Discharge Date',d:'Triggers discharge summary generation\nDischarge medications prescribed'}]},
+{n:[{l:'api',ic:'⚡',t:'PATCH /boxes/{visit_id}',d:'discharge_date + discharge_summary payload',f:'app/routers/visits.py'}]},
+{n:[{l:'ext',ic:'✨',t:'Gemini: Discharge Summary',d:'_collect_visit_context(): all notes, labs, diagnoses\nGemini prompt → "summarize IPD stay"\nReturns: diagnosis, treatment, response, plan',f:'app/routers/ai_assistant.py'}]},
+{n:[{l:'svc',ic:'💊',t:'Discharge Prescription',d:'_generate_prescription() for take-home meds\n_build_prescription_pdf() → PDF bytes\n_persist_prescription_document()'}]},
+{split:true,n:[
+{l:'db',ic:'🗄️',t:'INSERT HMS.visit_documents × 2',d:'type=discharge_summary (AI content)\ntype=discharge_prescription (PDF)',db:'ipd-7'},
+{l:'svc',ic:'📧',t:'Email to Patient',d:'_send_prescription_email() optional\nDischarge summary + Rx PDF attached'}
+]},
+{n:[{l:'resp',ic:'✅',t:'Discharge Summary Ready',d:'Doctor reviews · Editable before finalization\nBilling triggered next (Stage 8)'}]}
+],
+dbw:['UPDATE HMS.visits SET discharge_date=?, discharge_summary=?','INSERT HMS.visit_documents (type=discharge_summary, content_json)','INSERT HMS.visit_documents (type=discharge_prescription, pdf_bytes)']},
+
+'ipd-8':{title:'Final IPD Billing — Full Cost Aggregation',sub:'billing.py · billing_routes/ · visit_tariff.py · TPA',color:'#92400e',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Accountant: IPD Billing View',d:'All charge sections loaded:\nRoom rent, Doctor, Lab, Pharmacy, OT, Services'}]},
+{n:[{l:'svc',ic:'🛏️',t:'Bed Rent Calculation',d:'days = discharge_date - admission_date\ndaily_rate from tariff_class (bed type)\n_get_active_bed_tariff_context()',f:'app/routers/billing.py:133'}]},
+{n:[{l:'svc',ic:'📊',t:'_build_ipd_pdf_context()',d:'Aggregates ALL: bed rent + doctor rounds\n+ investigations + pharmacy indents\n+ OT packages + nursing + consumables',f:'app/routers/billing.py:287'}]},
+{split:true,lbl:'TPA / Insurance',n:[
+{l:'svc',ic:'🏦',t:'TPA Claim Processing',d:'Ayushman/CGHS/private TPA\nPre-auth number · Approved amount\nPatient co-pay = total - tpa_approved'},
+{l:'svc',ic:'💸',t:'Partial Payments',d:'Advance at admission\nMultiple installments accepted\nFinal balance at discharge'}
+]},
+{n:[{l:'db',ic:'🗄️',t:'Invoice State Transitions',d:'DRAFT → accountant edits\nFINAL → locked for payment\nPAID → discharge gate unlocked',db:'ipd-8'}]},
+{n:[{l:'resp',ic:'✅',t:'Invoice PAID → Discharge Enabled',d:'status=PAID unblocks finalize_discharge()\nIPD bill PDF ready'}]}
+],
+dbw:['UPDATE HMS.invoices SET line_items_json=?, total_minor=?, status=DRAFT','UPDATE HMS.invoices SET status=FINAL','INSERT HMS.payments (invoice_id, amount, mode, tpa_reference)','UPDATE HMS.invoices SET status=PAID']},
+
+'ipd-9':{title:'Discharge Finalization — Bed Released',sub:'ipd.py · domain_services/discharge.py · bed_management',color:'#065f46',
+steps:[
+{n:[{l:'fe',ic:'🖥️',t:'Admin: Finalize Discharge',d:'Invoice confirmed PAID\nDischarge summary signed off\nClick "Finalize Discharge"'}]},
+{n:[{l:'api',ic:'⚡',t:'POST /admissions/{id}/discharge/finalize',d:'ipd.py → finalize_ipd_discharge()\nJWT Auth + Admin role',f:'app/routers/ipd.py:18'}]},
+{n:[{l:'svc',ic:'✅',t:'finalize_discharge() — Gate Check',d:'domain_services/discharge.py\nChecks invoice status IN (FINAL, PAID)\nChecks discharge_summary not empty\nRaises 400 if not met',f:'app/domain_services/discharge.py'}]},
+{split:true,n:[
+{l:'db',ic:'🗄️',t:'UPDATE HMS.ipd_admissions',d:'discharge_status=DISCHARGED\ndischarged_at=NOW()',db:'ipd-9'},
+{l:'db',ic:'🗄️',t:'UPDATE HMS.visits + HMS.beds',d:'discharge_status=DISCHARGED\nUPDATE HMS.beds SET status=available\nbed_released_count returned',db:'ipd-9'}
+]},
+{split:true,n:[
+{l:'svc',ic:'📁',t:'Records Archived',d:'Discharge certificate PDF\nABDM health record linked\nINSERT HMS.visit_documents'},
+{l:'svc',ic:'🔒',t:'Audit + Platform Tracking',d:'INSERT HMS.clinical_audit: discharge\nINSERT HMS.platform_events: visit_discharged\nBreak Glass log if override'}
+]},
+{n:[{l:'resp',ic:'✅',t:'200 OK → Discharge Result',d:'discharge_status=DISCHARGED\nbed_released_count:1 · Bed immediately re-bookable'}]}
+],
+dbw:['UPDATE HMS.ipd_admissions SET discharge_status=DISCHARGED, discharged_at=NOW()','UPDATE HMS.visits SET discharge_status=DISCHARGED','UPDATE HMS.beds SET status=available, visit_id=NULL','INSERT HMS.clinical_audit (discharge_finalized)','INSERT HMS.platform_events (event=visit_discharged)']},
+
+'post':{title:'Post-Discharge — Analytics & Follow-up',sub:'analytics_dashboard.py · platform_tracking.py · DocNotesDashboard.tsx',color:'#0ea5e9',
+steps:[
+{n:[{l:'fe',ic:'📊',t:'DocNotesDashboard.tsx',d:'LOPS embed + KPI metrics\nRecharts visualisations\nOPD count, revenue, avg LOS',f:'HMS/components/DocNotesDashboard.tsx'}]},
+{n:[{l:'api',ic:'⚡',t:'GET /analytics/dashboard',d:'analytics_dashboard.py → get_metrics()\nAggregates: visit counts, revenue, avg stay',f:'app/routers/analytics_dashboard.py'}]},
+{n:[{l:'ext',ic:'🤖',t:'AskAIPage.tsx → Gemini',d:'Natural language queries over clinic data\nGemini responds with structured analysis',f:'HMS/components/AskAIPage.tsx'}]},
+{n:[{l:'svc',ic:'📡',t:'Platform Tracking Events',d:'Feature usage events collected\nLogin events + expiry detection\nINSERT HMS.platform_events',f:'app/routers/platform_tracking.py'}]},
+{n:[{l:'db',ic:'🗄️',t:'Analytics Data Sources',d:'SELECT from HMS.visits, HMS.invoices\nHMS.payments, HMS.investigations\nAggregated by clinic_id + date range',db:'post'}]},
+{n:[{l:'resp',ic:'✅',t:'Follow-up Queue Re-entry',d:'Scheduled follow-up → new OPD appointment\nPatient re-enters OPD flow\nSMS/email reminders'}]}
+],
+dbw:['SELECT HMS.visits GROUP BY date, clinic_id (analytics)','INSERT HMS.platform_events (event_type, clinic_id, user_id)','SELECT HMS.invoices, HMS.payments (revenue metrics)']}
+};
+</script>
+<script>
+/* ── DB SCHEMAS ────────────────────────── */
+const TW=190, HDR=28, RH=21;
+function th(t){return HDR+t.cols.length*RH;}
+
+const DBSCHEMAS={
+'reg':{title:'Patient Registration — Table Schema',canH:320,
+tables:[
+{id:'patients',name:'HMS.patients',color:'#f59e0b',x:275,y:10,cols:[
+{n:'patient_id',t:'UUID',pk:true},{n:'mrn',t:'VARCHAR'},{n:'clinic_id',t:'UUID',fk:true},
+{n:'name',t:'VARCHAR'},{n:'dob',t:'DATE'},{n:'phone',t:'VARCHAR'},{n:'aadhaar_enc',t:'BYTEA'},{n:'abha_id',t:'VARCHAR'}]},
+{id:'phase2',name:'HMS.patient_phase2_projections',color:'#d97706',x:10,y:200,cols:[
+{n:'projection_id',t:'UUID',pk:true},{n:'patient_id',t:'UUID',fk:true},{n:'mrn',t:'VARCHAR'},
+{n:'name_search',t:'TSVECTOR'},{n:'phone',t:'VARCHAR'}]},
+{id:'clinics',name:'HMS.clinics',color:'#6366f1',x:540,y:200,cols:[
+{n:'clinic_id',t:'UUID',pk:true},{n:'name',t:'VARCHAR'},{n:'code',t:'VARCHAR'},{n:'settings',t:'JSONB'}]}
+],rels:[
+{f:'phase2',fs:'top',t:'patients',ts:'bottom',lbl:'patient_id'},
+{f:'patients',fs:'right',t:'clinics',ts:'left',lbl:'clinic_id'}]},
+
+'opd-1':{title:'Admin Intake — Table Schema',canH:360,
+tables:[
+{id:'patients',name:'HMS.patients',color:'#94a3b8',x:10,y:10,cols:[
+{n:'patient_id',t:'UUID',pk:true},{n:'mrn',t:'VARCHAR'},{n:'name',t:'VARCHAR'}]},
+{id:'visits',name:'HMS.visits',color:'#6366f1',x:260,y:10,cols:[
+{n:'visit_id',t:'UUID',pk:true},{n:'patient_id',t:'UUID',fk:true},{n:'clinic_id',t:'UUID',fk:true},
+{n:'stage',t:'StageEnum'},{n:'visit_type',t:'VARCHAR'},{n:'assigned_doctor_id',t:'UUID',fk:true},
+{n:'tariff_class',t:'VARCHAR'},{n:'created_at',t:'TIMESTAMP'}]},
+{id:'phase3',name:'HMS.visit_phase3_projections',color:'#8b5cf6',x:510,y:10,cols:[
+{n:'projection_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},{n:'stage',t:'VARCHAR'},
+{n:'patient_name',t:'VARCHAR'},{n:'clinic_id',t:'UUID',fk:true}]},
+{id:'audit',name:'HMS.clinical_audit',color:'#6b7280',x:260,y:270,cols:[
+{n:'audit_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},{n:'changed_by',t:'UUID'},
+{n:'old_stage',t:'VARCHAR'},{n:'new_stage',t:'VARCHAR'},{n:'created_at',t:'TIMESTAMP'}]}
+],rels:[
+{f:'patients',fs:'right',t:'visits',ts:'left',lbl:'patient_id'},
+{f:'visits',fs:'right',t:'phase3',ts:'left',lbl:'visit_id'},
+{f:'visits',fs:'bottom',t:'audit',ts:'top',lbl:'visit_id'}]},
+
+'opd-2':{title:'Nurse Triage — Table Schema',canH:340,
+tables:[
+{id:'visits',name:'HMS.visits',color:'#0e7490',x:230,y:10,cols:[
+{n:'visit_id',t:'UUID',pk:true},{n:'stage',t:'StageEnum'},{n:'vitals',t:'JSONB'},
+{n:'nursing_notes',t:'TEXT'},{n:'clinic_id',t:'UUID',fk:true}]},
+{id:'audit',name:'HMS.clinical_audit',color:'#6b7280',x:10,y:230,cols:[
+{n:'audit_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},{n:'changed_by',t:'UUID'},
+{n:'old_stage',t:'VARCHAR'},{n:'new_stage',t:'VARCHAR'}]},
+{id:'phase5',name:'HMS.visit_phase5_projections',color:'#0e7490',x:450,y:230,cols:[
+{n:'projection_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'vital_rows',t:'JSONB'},{n:'note_rows',t:'JSONB'}]}
+],rels:[
+{f:'audit',fs:'top',t:'visits',ts:'bottom',lbl:'visit_id'},
+{f:'phase5',fs:'top',t:'visits',ts:'bottom',lbl:'visit_id'}]},
+
+'opd-3':{title:'Doctor Review — Table Schema',canH:520,
+tables:[
+{id:'visits',name:'HMS.visits',color:'#7c3aed',x:250,y:10,cols:[
+{n:'visit_id',t:'UUID',pk:true},{n:'stage',t:'StageEnum'},{n:'notes',t:'JSONB'},
+{n:'vitals',t:'JSONB'},{n:'assigned_doctor_id',t:'UUID',fk:true},{n:'diagnosis',t:'TEXT'}]},
+{id:'voice',name:'HMS.voice_notes',color:'#7c3aed',x:10,y:260,cols:[
+{n:'note_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'file_path',t:'TEXT'},{n:'transcript',t:'TEXT'},{n:'agent_payload',t:'JSONB'}]},
+{id:'docs',name:'HMS.visit_documents',color:'#6366f1',x:250,y:260,cols:[
+{n:'document_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'type',t:'VARCHAR'},{n:'content_json',t:'JSONB'},{n:'pdf_bytes',t:'BYTEA'}]},
+{id:'audit',name:'HMS.clinical_audit',color:'#6b7280',x:490,y:260,cols:[
+{n:'audit_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'changed_by',t:'UUID'},{n:'summary',t:'TEXT'}]},
+{id:'phase5',name:'HMS.visit_phase5_projections',color:'#8b5cf6',x:250,y:430,cols:[
+{n:'projection_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'note_rows',t:'JSONB'},{n:'vital_rows',t:'JSONB'}]}
+],rels:[
+{f:'voice',fs:'top',t:'visits',ts:'bottom',lbl:'visit_id'},
+{f:'docs',fs:'top',t:'visits',ts:'bottom',lbl:'visit_id'},
+{f:'audit',fs:'top',t:'visits',ts:'bottom',lbl:'visit_id'},
+{f:'phase5',fs:'top',t:'docs',ts:'bottom',lbl:'visit_id'}]},
+
+'opd-4':{title:'Lab & Radiology — Table Schema',canH:360,
+tables:[
+{id:'visits',name:'HMS.visits',color:'#94a3b8',x:230,y:10,cols:[
+{n:'visit_id',t:'UUID',pk:true},{n:'stage',t:'StageEnum'},{n:'clinic_id',t:'UUID',fk:true}]},
+{id:'inv',name:'HMS.investigations',color:'#c2410c',x:10,y:180,cols:[
+{n:'investigation_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'test_type',t:'VARCHAR'},{n:'status',t:'VARCHAR'},{n:'results',t:'JSONB'},
+{n:'ordered_by',t:'UUID'},{n:'ordered_stage',t:'StageEnum'}]},
+{id:'docs',name:'HMS.visit_documents',color:'#6366f1',x:450,y:180,cols:[
+{n:'document_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'type',t:'VARCHAR'},{n:'content_json',t:'JSONB'}]},
+{id:'charges',name:'HMS.visit_charges',color:'#d97706',x:230,y:290,cols:[
+{n:'charge_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'type',t:'VARCHAR'},{n:'catalog_code',t:'VARCHAR'},{n:'amount',t:'INTEGER'}]}
+],rels:[
+{f:'inv',fs:'top',t:'visits',ts:'bottom',lbl:'visit_id'},
+{f:'docs',fs:'top',t:'visits',ts:'bottom',lbl:'visit_id'},
+{f:'charges',fs:'top',t:'inv',ts:'bottom',lbl:'visit_id'}]},
+
+'opd-5':{title:'Pharmacy Dispense — Table Schema',canH:460,
+tables:[
+{id:'stock',name:'HMS.pharmacy_item_stock',color:'#065f46',x:10,y:10,cols:[
+{n:'stock_id',t:'UUID',pk:true},{n:'formulary_id',t:'UUID',fk:true},
+{n:'clinic_id',t:'UUID',fk:true},{n:'total_qty',t:'INTEGER'}]},
+{id:'batches',name:'HMS.pharmacy_item_batches',color:'#059669',x:270,y:10,cols:[
+{n:'batch_id',t:'UUID',pk:true},{n:'stock_id',t:'UUID',fk:true},
+{n:'expiry_date',t:'DATE'},{n:'qty_remaining',t:'INTEGER'},{n:'mrp_minor',t:'INTEGER'}]},
+{id:'ledger',name:'HMS.pharmacy_ledger',color:'#10b981',x:530,y:10,cols:[
+{n:'ledger_id',t:'UUID',pk:true},{n:'batch_id',t:'UUID',fk:true},
+{n:'type',t:'VARCHAR'},{n:'qty_change',t:'INTEGER'},{n:'timestamp',t:'TIMESTAMP'}]},
+{id:'dispense',name:'HMS.pharmacy_dispense_log',color:'#065f46',x:10,y:270,cols:[
+{n:'dispense_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'batch_id',t:'UUID',fk:true},{n:'qty',t:'INTEGER'},{n:'gross_minor',t:'INTEGER'},
+{n:'discount_pct',t:'FLOAT'},{n:'net_minor',t:'INTEGER'}]},
+{id:'invoice',name:'HMS.pharmacy_visit_invoice',color:'#d97706',x:380,y:270,cols:[
+{n:'invoice_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'total_minor',t:'INTEGER'},{n:'discount_percent',t:'FLOAT'},{n:'status',t:'VARCHAR'}]}
+],rels:[
+{f:'batches',fs:'left',t:'stock',ts:'right',lbl:'stock_id'},
+{f:'ledger',fs:'left',t:'batches',ts:'right',lbl:'batch_id'},
+{f:'dispense',fs:'top',t:'batches',ts:'bottom',lbl:'batch_id'},
+{f:'invoice',fs:'left',t:'dispense',ts:'right',lbl:'visit_id'}]},
+
+'opd-6':{title:'OPD Billing — Table Schema',canH:340,
+tables:[
+{id:'visits',name:'HMS.visits',color:'#94a3b8',x:10,y:10,cols:[
+{n:'visit_id',t:'UUID',pk:true},{n:'clinic_id',t:'UUID',fk:true},{n:'stage',t:'StageEnum'}]},
+{id:'invoices',name:'HMS.invoices',color:'#92400e',x:260,y:10,cols:[
+{n:'invoice_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'line_items_json',t:'JSONB'},{n:'total_minor',t:'INTEGER'},
+{n:'discount_pct',t:'FLOAT'},{n:'status',t:'VARCHAR'},{n:'tariff_class',t:'VARCHAR'}]},
+{id:'payments',name:'HMS.payments',color:'#d97706',x:510,y:10,cols:[
+{n:'payment_id',t:'UUID',pk:true},{n:'invoice_id',t:'UUID',fk:true},
+{n:'amount_minor',t:'INTEGER'},{n:'mode',t:'VARCHAR'},{n:'bill_no',t:'VARCHAR'},{n:'paid_at',t:'TIMESTAMP'}]},
+{id:'charges',name:'HMS.visit_charges',color:'#6366f1',x:260,y:240,cols:[
+{n:'charge_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'type',t:'VARCHAR'},{n:'catalog_code',t:'VARCHAR'},{n:'amount',t:'INTEGER'}]}
+],rels:[
+{f:'visits',fs:'right',t:'invoices',ts:'left',lbl:'visit_id'},
+{f:'invoices',fs:'right',t:'payments',ts:'left',lbl:'invoice_id'},
+{f:'charges',fs:'top',t:'invoices',ts:'bottom',lbl:'visit_id'}]},
+
+'ipd-1':{title:'IPD Admission — Table Schema',canH:380,
+tables:[
+{id:'patients',name:'HMS.patients',color:'#94a3b8',x:10,y:10,cols:[
+{n:'patient_id',t:'UUID',pk:true},{n:'mrn',t:'VARCHAR'},{n:'name',t:'VARCHAR'}]},
+{id:'visits',name:'HMS.visits',color:'#6366f1',x:260,y:10,cols:[
+{n:'visit_id',t:'UUID',pk:true},{n:'patient_id',t:'UUID',fk:true},
+{n:'visit_type',t:'VARCHAR'},{n:'stage',t:'StageEnum'},
+{n:'tariff_class',t:'VARCHAR'},{n:'discharge_status',t:'VARCHAR'}]},
+{id:'admissions',name:'HMS.ipd_admissions',color:'#059669',x:260,y:240,cols:[
+{n:'admission_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'bed_id',t:'UUID',fk:true},{n:'admission_date',t:'TIMESTAMP'},
+{n:'discharge_status',t:'VARCHAR'},{n:'discharged_at',t:'TIMESTAMP'}]},
+{id:'beds',name:'HMS.beds',color:'#0e7490',x:510,y:240,cols:[
+{n:'bed_id',t:'UUID',pk:true},{n:'clinic_id',t:'UUID',fk:true},
+{n:'room_type',t:'VARCHAR'},{n:'status',t:'VARCHAR'},{n:'visit_id',t:'UUID',fk:true}]}
+],rels:[
+{f:'patients',fs:'right',t:'visits',ts:'left',lbl:'patient_id'},
+{f:'admissions',fs:'top',t:'visits',ts:'bottom',lbl:'visit_id'},
+{f:'beds',fs:'left',t:'admissions',ts:'right',lbl:'bed_id'}]},
+
+'ipd-4':{title:'Pharmacy Indents — Table Schema',canH:440,
+tables:[
+{id:'indents',name:'HMS.pharmacy_indent_requests',color:'#065f46',x:10,y:10,cols:[
+{n:'indent_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'medicines_json',t:'JSONB'},{n:'status',t:'VARCHAR'},{n:'created_at',t:'TIMESTAMP'}]},
+{id:'issues',name:'HMS.pharmacy_ipd_issues',color:'#059669',x:10,y:240,cols:[
+{n:'issue_id',t:'UUID',pk:true},{n:'indent_id',t:'UUID',fk:true},
+{n:'issue_number',t:'VARCHAR'},{n:'batch_id',t:'UUID',fk:true},
+{n:'qty',t:'INTEGER'},{n:'issued_at',t:'TIMESTAMP'}]},
+{id:'batches',name:'HMS.pharmacy_item_batches',color:'#10b981',x:360,y:120,cols:[
+{n:'batch_id',t:'UUID',pk:true},{n:'stock_id',t:'UUID',fk:true},
+{n:'qty_remaining',t:'INTEGER'},{n:'expiry_date',t:'DATE'}]},
+{id:'ledger',name:'HMS.pharmacy_ledger',color:'#6b7280',x:360,y:300,cols:[
+{n:'ledger_id',t:'UUID',pk:true},{n:'batch_id',t:'UUID',fk:true},
+{n:'type',t:'VARCHAR'},{n:'qty_change',t:'INTEGER'}]}
+],rels:[
+{f:'issues',fs:'top',t:'indents',ts:'bottom',lbl:'indent_id'},
+{f:'issues',fs:'right',t:'batches',ts:'left',lbl:'batch_id'},
+{f:'ledger',fs:'left',t:'batches',ts:'right',lbl:'batch_id'}]},
+
+'ipd-9':{title:'Discharge Finalization — Table Schema',canH:380,
+tables:[
+{id:'admissions',name:'HMS.ipd_admissions',color:'#059669',x:220,y:10,cols:[
+{n:'admission_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'bed_id',t:'UUID',fk:true},{n:'discharge_status',t:'VARCHAR'},{n:'discharged_at',t:'TIMESTAMP'}]},
+{id:'visits',name:'HMS.visits',color:'#6366f1',x:10,y:230,cols:[
+{n:'visit_id',t:'UUID',pk:true},{n:'discharge_status',t:'VARCHAR'},{n:'stage',t:'StageEnum'}]},
+{id:'beds',name:'HMS.beds',color:'#0e7490',x:510,y:230,cols:[
+{n:'bed_id',t:'UUID',pk:true},{n:'status',t:'VARCHAR'},{n:'visit_id',t:'UUID',fk:true}]},
+{id:'events',name:'HMS.platform_events',color:'#8b5cf6',x:220,y:290,cols:[
+{n:'event_id',t:'UUID',pk:true},{n:'visit_id',t:'UUID',fk:true},
+{n:'event_type',t:'VARCHAR'},{n:'clinic_id',t:'UUID',fk:true}]}
+],rels:[
+{f:'visits',fs:'top',t:'admissions',ts:'bottom',lbl:'visit_id'},
+{f:'beds',fs:'top',t:'admissions',ts:'bottom',lbl:'bed_id'},
+{f:'events',fs:'top',t:'admissions',ts:'bottom',lbl:'visit_id'}]}
+};
+
+/* Fallback: stages without dedicated schema use their parent */
+const DB_ALIAS={'opd-2':'opd-2','opd-7':'opd-1','ipd-2':'ipd-1','ipd-3':'ipd-1',
+'ipd-5':'opd-4','ipd-6':'opd-6','ipd-7':'opd-3','ipd-8':'opd-6','post':'opd-6'};
+function getSchema(id){return DBSCHEMAS[id]||DBSCHEMAS[DB_ALIAS[id]]||null;}
+</script>
+<script>
+/* ── RENDER FLOW ───────────────────────── */
+let _currentFlowId=null;
+
+function renderFlow(flow,fid){
+  let html='<div class="legend">';
+  const layers=[['fe','#3b82f6','Frontend'],['api','#7c3aed','API Router'],['auth','#6b7280','Auth/RBAC'],
+    ['svc','#059669','Service Layer'],['ext','#d97706','External API'],['db','#dc2626','Database (click!)'],['resp','#3b82f6','Response']];
+  layers.forEach(([k,c,l])=>{html+=`<div class="leg-item"><div class="leg-dot" style="background:${c}"></div>${l}</div>`;});
+  html+='</div><div class="flow-diagram">';
+  let delay=0;
+  flow.steps.forEach((step,si)=>{
+    if(step.split||step.n.length>1){
+      if(step.lbl) html+=`<div class="split-lbl">${step.lbl}</div>`;
+      html+='<div class="fstep split">';
+      step.n.forEach(n=>{html+=renderNode(n,delay,fid);delay+=0.1;});
+      html+='</div>';
+    } else {
+      html+='<div class="fstep">';
+      step.n.forEach(n=>{html+=renderNode(n,delay,fid);delay+=0.1;});
+      html+='</div>';
+    }
+    if(si<flow.steps.length-1){
+      html+=`<div class="farrow" style="animation:nodeIn .3s ${delay}s both;opacity:0"></div>`;
+      delay+=0.06;
+    }
+  });
+  html+='</div>';
+  if(flow.dbw&&flow.dbw.length){
+    html+='<div class="db-writes" style="margin-top:14px"><div class="db-writes-title">🗄️ Database Writes Summary</div>';
+    flow.dbw.forEach(w=>{
+      const op=w.split(' ')[0];
+      html+=`<div class="db-row"><span class="db-tag">${op}</span><span>${w.slice(op.length+1)}</span></div>`;
+    });
+    html+='</div>';
+  }
+  return html;
+}
+
+function renderNode(n,delay,fid){
+  const l=n.l||'svc';
+  const clsMap={fe:'nl-fe',api:'nl-api',auth:'nl-auth',svc:'nl-svc',ext:'nl-ext',db:'nl-db',resp:'nl-resp'};
+  const lblMap={fe:'Frontend',api:'API Router',auth:'Auth/RBAC',svc:'Service Layer',ext:'External API',db:'Database',resp:'Response'};
+  const cls=clsMap[l]||'nl-svc', lbl=lblMap[l]||'Service';
+  const dbClick=n.db?`onclick="openDb('${n.db||fid}')" title="Click to view table schema"`:'';
+  const dbHint=n.db?'<div class="db-click-hint">🗄️ Click to view table schema</div>':'';
+  const fileTag=n.f?`<div class="node-file">${n.f}</div>`:'';
+  return `<div class="fnode ${cls}" style="animation-delay:${delay}s" ${dbClick}>
+    <div class="node-layer">${lbl}</div>
+    <div class="node-head"><div class="node-icon">${n.ic}</div><div class="node-title">${n.t}</div></div>
+    <div class="node-desc">${n.d}</div>${fileTag}${dbHint}</div>`;
+}
+
+/* ── RENDER DB SCHEMA ──────────────────── */
+function renderDbDiagram(schema){
+  const canW=740;
+  let svgPaths='';
+  schema.tables.forEach(t=>{t._h=th(t);});
+  schema.rels.forEach(rel=>{
+    const f=schema.tables.find(t=>t.id===rel.f);
+    const to=schema.tables.find(t=>t.id===rel.t);
+    if(!f||!to) return;
+    const [fx,fy]=anchor(f,rel.fs);
+    const [tx,ty]=anchor(to,rel.ts);
+    const cx1=rel.fs==='bottom'||rel.fs==='top'?fx:(fx+tx)/2+30;
+    const cy1=rel.fs==='right'||rel.fs==='left'?fy:(fy+ty)/2;
+    const cx2=rel.ts==='bottom'||rel.ts==='top'?tx:(fx+tx)/2-30;
+    const cy2=rel.ts==='right'||rel.ts==='left'?ty:(fy+ty)/2;
+    svgPaths+=`<path d="M${fx},${fy} C${cx1},${cy1} ${cx2},${cy2} ${tx},${ty}" stroke="#94a3b8" fill="none" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#dbarr)"/>
+<text x="${(fx+tx)/2}" y="${(fy+ty)/2-5}" font-size="9" fill="#94a3b8" text-anchor="middle">${rel.lbl}</text>`;
+  });
+  let tablesHtml=schema.tables.map(t=>{
+    const cols=t.cols.map(c=>{
+      const cls=c.pk?'pk':c.fk?'fk':'reg';
+      const icon=c.pk?'🔑':c.fk?'🔗':'·';
+      return `<div class="dbt-col ${cls}"><span class="col-icon">${icon}</span><span>${c.n}</span><span class="col-type">${c.t}</span></div>`;
+    }).join('');
+    return `<div class="dbt" style="left:${t.x}px;top:${t.y}px;width:${TW}px;border:1.5px solid ${t.color}">
+      <div class="dbt-hdr" style="background:${t.color}">${t.name}</div>${cols}</div>`;
+  }).join('');
+  const maxX=Math.max(...schema.tables.map(t=>t.x+TW))+10;
+  const maxY=schema.canH||Math.max(...schema.tables.map(t=>t.y+t._h))+20;
+  return `<div style="position:relative;width:${maxX}px;height:${maxY}px;min-width:${maxX}px">
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" overflow="visible">
+      <defs><marker id="dbarr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+        <path d="M0,0 L7,3.5 L0,7 Z" fill="#94a3b8"/></marker></defs>
+      ${svgPaths}</svg>
+    ${tablesHtml}</div>`;
+}
+
+function anchor(t,side){
+  const h=t._h||HDR;
+  if(side==='top') return [t.x+TW/2,t.y];
+  if(side==='bottom') return [t.x+TW/2,t.y+h];
+  if(side==='left') return [t.x,t.y+h/2];
+  return [t.x+TW,t.y+h/2];
+}
+
+/* ── MODAL CONTROLS ────────────────────── */
+function openModal(id){
+  const flow=FLOWS[id]; if(!flow) return;
+  _currentFlowId=id;
+  document.getElementById('flow-dot').style.background=flow.color;
+  document.getElementById('flow-title').textContent=flow.title+' — Backend Data Flow';
+  document.getElementById('flow-sub').textContent=flow.sub;
+  document.getElementById('flow-body').innerHTML=renderFlow(flow,id);
+  document.getElementById('flow-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeFlow(){
+  document.getElementById('flow-overlay').classList.remove('open');
+  document.body.style.overflow='';
+  _currentFlowId=null;
+}
+function closeFlowOutside(e){if(e.target.id==='flow-overlay') closeFlow();}
+
+function openDb(id){
+  const schema=getSchema(id); if(!schema) return;
+  document.getElementById('db-title').textContent=schema.title;
+  document.getElementById('db-body').innerHTML=renderDbDiagram(schema);
+  // hide backend modal, show db modal
+  document.getElementById('flow-overlay').style.opacity='0';
+  document.getElementById('flow-overlay').style.pointerEvents='none';
+  document.getElementById('db-overlay').classList.add('open');
+}
+function closeDb(){
+  document.getElementById('db-overlay').classList.remove('open');
+  // restore backend modal
+  document.getElementById('flow-overlay').style.opacity='';
+  document.getElementById('flow-overlay').style.pointerEvents='';
+}
+function closeDbOutside(e){if(e.target.id==='db-overlay') closeDb();}
+
+/* ── FULL GRAPH ────────────────────────── */
+function openFullGraph(){
+  document.getElementById('fg-body').innerHTML=renderFullGraph();
+  document.getElementById('fg-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeFg(){
+  document.getElementById('fg-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function closeFgOutside(e){if(e.target.id==='fg-overlay') closeFg();}
+
+function renderFullGraph(){
+  const NW=148,NH=44,GAPX=12,GAPY=26;
+  const opdIds=['opd-1','opd-2','opd-3','opd-4','opd-5','opd-6','opd-7'];
+  const ipdIds=['ipd-1','ipd-2','ipd-3','ipd-4','ipd-5','ipd-6','ipd-7','ipd-8','ipd-9'];
+  const opdColor='#6366f1',ipdColor='#059669',sharedColor='#f59e0b';
+  const opdX=30, ipdX=500;
+  const regX=opdX+(NW+GAPX)*3.5-NW/2;
+  const regY=10;
+  const laneStartY=regY+NH+GAPY*2;
+
+  const opdNodes=opdIds.map((id,i)=>({id,x:opdX,y:laneStartY+i*(NH+GAPY),color:opdColor,
+    label:id.replace('opd-','')+'· '+{1:'Admin Intake',2:'Nurse Triage',3:'Doctor Review',4:'Lab',5:'Pharmacy',6:'Billing',7:'Visit Close'}[i+1]}));
+  const ipdNodes=ipdIds.map((id,i)=>({id,x:ipdX,y:laneStartY+i*(NH+GAPY),color:ipdColor,
+    label:id.replace('ipd-','')+'· '+{1:'Admission',2:'Nursing',3:'Rounds',4:'Indents',5:'Lab (Serial)',6:'OT',7:'Discharge Plan',8:'Final Bill',9:'Finalize'}[i+1]}));
+
+  const totalH=laneStartY+Math.max(opdIds.length,ipdIds.length)*(NH+GAPY)+GAPY*2+NH;
+  const totalW=ipdX+NW+30;
+
+  let svg=`<svg width="${totalW}" height="${totalH}" xmlns="http://www.w3.org/2000/svg" style="font-family:system-ui,sans-serif">
+  <defs><marker id="ga" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+    <path d="M0,0 L7,3.5 L0,7 Z" fill="#cbd5e1"/></marker></defs>`;
+
+  // Lane backgrounds
+  svg+=`<rect x="${opdX-8}" y="${laneStartY-12}" width="${NW+16}" height="${opdIds.length*(NH+GAPY)+4}" rx="12" fill="#eef2ff" opacity=".5"/>`;
+  svg+=`<rect x="${ipdX-8}" y="${laneStartY-12}" width="${NW+16}" height="${ipdIds.length*(NH+GAPY)+4}" rx="12" fill="#ecfdf5" opacity=".5"/>`;
+
+  // Lane labels
+  svg+=`<text x="${opdX+NW/2}" y="${laneStartY-20}" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">OPD FLOW</text>`;
+  svg+=`<text x="${ipdX+NW/2}" y="${laneStartY-20}" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">IPD FLOW</text>`;
+
+  // Registration node (centered between lanes)
+  const rxCenter=(opdX+NW/2+ipdX+NW/2)/2;
+  svg+=node(rxCenter-NW/2,regY,NW,NH,sharedColor,'🪪 Patient Registration','reg','#fff7ed',sharedColor);
+  // arrow from reg to OPD lane
+  svg+=`<line x1="${rxCenter}" y1="${regY+NH}" x2="${opdX+NW/2}" y2="${laneStartY}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ga)"/>`;
+  svg+=`<line x1="${rxCenter}" y1="${regY+NH}" x2="${ipdX+NW/2}" y2="${laneStartY}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ga)"/>`;
+
+  // OPD nodes + arrows
+  opdNodes.forEach((n,i)=>{
+    svg+=node(n.x,n.y,NW,NH,n.color,n.label,n.id,'#eef2ff',n.color);
+    if(i<opdNodes.length-1){
+      svg+=`<line x1="${n.x+NW/2}" y1="${n.y+NH}" x2="${n.x+NW/2}" y2="${opdNodes[i+1].y}" stroke="${n.color}" stroke-width="1.5" marker-end="url(#ga)" opacity=".6"/>`;
+    }
+  });
+
+  // IPD nodes + arrows
+  ipdNodes.forEach((n,i)=>{
+    svg+=node(n.x,n.y,NW,NH,n.color,n.label,n.id,'#ecfdf5',n.color);
+    if(i<ipdNodes.length-1){
+      svg+=`<line x1="${n.x+NW/2}" y1="${n.y+NH}" x2="${n.x+NW/2}" y2="${ipdNodes[i+1].y}" stroke="${n.color}" stroke-width="1.5" marker-end="url(#ga)" opacity=".6"/>`;
+    }
+  });
+
+  // OPD→IPD transfer arrow (from opd-3 to ipd-1)
+  const opd3=opdNodes[2],ipd1=ipdNodes[0];
+  svg+=`<path d="M${opd3.x+NW},${opd3.y+NH/2} C${(opd3.x+ipd1.x)/2+20},${opd3.y+NH/2} ${(opd3.x+ipd1.x)/2+20},${ipd1.y+NH/2} ${ipd1.x},${ipd1.y+NH/2}" stroke="#a78bfa" stroke-width="2" fill="none" stroke-dasharray="6,4" marker-end="url(#ga)"/>`;
+  svg+=`<text x="${(opd3.x+ipd1.x)/2+24}" y="${(opd3.y+ipd1.y)/2+NH/2-6}" font-size="9" fill="#7c3aed" text-anchor="middle">OPD→IPD</text>`;
+
+  // Post-discharge node
+  const postY=laneStartY+Math.max(opdIds.length,ipdIds.length)*(NH+GAPY)+GAPY;
+  svg+=node(rxCenter-NW/2,postY,NW,NH,sharedColor,'📊 Post-Discharge','post','#eff6ff','#0ea5e9');
+  const lastOpd=opdNodes[opdNodes.length-1],lastIpd=ipdNodes[ipdNodes.length-1];
+  svg+=`<line x1="${lastOpd.x+NW/2}" y1="${lastOpd.y+NH}" x2="${rxCenter}" y2="${postY}" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ga)" opacity=".5"/>`;
+  svg+=`<line x1="${lastIpd.x+NW/2}" y1="${lastIpd.y+NH}" x2="${rxCenter}" y2="${postY}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ga)" opacity=".5"/>`;
+
+  svg+='</svg>';
+  return `<div style="overflow:auto;padding:4px">${svg}</div>
+  <div style="margin-top:12px;font-size:11px;color:#64748b;text-align:center">Click any node to open its backend data flow · Dashed arrows = transfers</div>`;
+}
+
+function node(x,y,w,h,border,label,id,bg,textColor){
+  return `<g class="fg-stage" onclick="closeFg();openModal('${id}')" style="cursor:pointer">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${bg}" stroke="${border}" stroke-width="1.5"/>
+    <text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="11" font-weight="600" fill="${textColor||border}">${label}</text>
+  </g>`;
+}
+
+/* ── JOURNEY PILL ──────────────────────── */
+function hlJ(pill,targetId){
+  const target=document.getElementById(targetId);
+  if(!target) return;
+  target.scrollIntoView({behavior:'smooth',block:'center'});
+  const oc=target.closest('.opd-lane')?'#6366f1':'#059669';
+  target.style.outline=`2px solid ${oc}`;
+  setTimeout(()=>{target.style.outline='';},1500);
+  pill.classList.add('lit');setTimeout(()=>pill.classList.remove('lit'),700);
+}
+
+/* ── LANE TOGGLE ───────────────────────── */
+function setLane(mode,btn){
+  document.querySelectorAll('.lt-btn').forEach(b=>b.classList.remove('oa','ia','ba'));
+  const ol=document.getElementById('opd-lane'),il=document.getElementById('ipd-lane');
+  if(mode==='opd'){btn.classList.add('oa');ol.classList.remove('hidden');il.classList.add('hidden');}
+  else if(mode==='ipd'){btn.classList.add('ia');il.classList.remove('hidden');ol.classList.add('hidden');}
+  else{btn.classList.add('ba');ol.classList.remove('hidden');il.classList.remove('hidden');}
+}
+
+/* ── ROLE FILTER ───────────────────────── */
+const RM={admin:['admin'],nurse:['nurse'],doctor:['doctor'],pharma:['pharma'],lab:['lab'],billing:['billing']};
+function filterRole(role,btn){
+  document.querySelectorAll('.role-chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.stage').forEach(s=>{
+    if(role==='all'){s.style.opacity='';s.style.pointerEvents='';return;}
+    const match=RM[role].some(r=>(s.dataset.roles||'').split(' ').includes(r));
+    s.style.opacity=match?'':'0.2';
+    s.style.pointerEvents=match?'':'none';
+  });
+}
+
+/* ── CONNECTOR STAGGER ─────────────────── */
+document.querySelectorAll('.conn-line').forEach((l,i)=>{
+  l.style.animationDelay=`${(i*0.41)%2}s`;
+});
+
+/* ── KEYBOARD ──────────────────────────── */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(document.getElementById('db-overlay').classList.contains('open')) closeDb();
+    else if(document.getElementById('fg-overlay').classList.contains('open')) closeFg();
+    else closeFlow();
+  }
+});
+</script>
+
+<!-- ═══ ENHANCED ANIMATIONS + FULL GRAPH REDESIGN ═══ -->
+<style>
+/* MAIN PAGE: scroll entrance */
+@keyframes cardIn{0%{opacity:0;transform:translateY(22px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes barScaleIn{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes valPop{0%{opacity:0;transform:scale(.5)}65%{transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
+@keyframes laneShimmer{0%,100%{background-position:0% center}50%{background-position:100% center}}
+@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes sNumPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes arrBounce{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+.stage,.shared,.stat{opacity:0}
+.stage.vis,.shared.vis{animation:cardIn .5s cubic-bezier(.4,0,.2,1) both}
+.stat.vis{animation:cardIn .6s cubic-bezier(.34,1.56,.64,1) both}
+.stat.vis .stat-val{animation:valPop .75s cubic-bezier(.34,1.56,.64,1) .1s both;display:inline-block}
+.stat{transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.stage-bar{transform-origin:left;transform:scaleX(0)}
+.stage.vis .stage-bar{animation:barScaleIn .75s cubic-bezier(.4,0,.2,1) .15s both}
+.stage.vis .snum{animation:valPop .45s cubic-bezier(.34,1.56,.64,1) .25s both;opacity:0}
+.opd-lane .lane-head{background:linear-gradient(135deg,#ede9fe 0%,#eef2ff 45%,#ddd6fe 55%,#eef2ff 100%)!important;background-size:250% auto!important;animation:laneShimmer 6s ease-in-out infinite}
+.ipd-lane .lane-head{background:linear-gradient(135deg,#d1fae5 0%,#ecfdf5 45%,#a7f3d0 55%,#ecfdf5 100%)!important;background-size:250% auto!important;animation:laneShimmer 6s ease-in-out 3s infinite}
+.stage:hover .snum{animation:sNumPulse .4s cubic-bezier(.34,1.56,.64,1) both}
+.stage:hover .chip{animation:chipFloat .9s ease-in-out infinite}
+.stage:hover .chip:nth-child(2){animation-delay:.15s}
+.stage:hover .chip:nth-child(3){animation-delay:.3s}
+.stage:hover .chip:nth-child(4){animation-delay:.45s}
+.shared:hover .shared-arr{animation:arrBounce .5s ease-in-out infinite}
+/* BACKEND FLOW: enhanced nodes */
+@keyframes nodeIn3{0%{opacity:0;transform:translateY(18px) scale(.93)}60%{transform:translateY(-3px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dbGlow{0%,100%{box-shadow:0 2px 8px rgba(220,38,38,.1),0 0 0 1.5px #fecaca}50%{box-shadow:0 4px 22px rgba(220,38,38,.3),0 0 0 2px #ef4444}}
+@keyframes extShim{0%{background-position:-150% 0}100%{background-position:200% 0}}
+@keyframes respGlow{0%,100%{box-shadow:0 2px 8px rgba(59,130,246,.1)}50%{box-shadow:0 4px 18px rgba(59,130,246,.3)}}
+.fnode{opacity:0!important;animation:nodeIn3 .5s cubic-bezier(.4,0,.2,1) both!important}
+.fnode.nl-db{animation:nodeIn3 .5s cubic-bezier(.4,0,.2,1) both,dbGlow 2.8s ease 1.2s infinite!important}
+.fnode.nl-ext{position:relative;overflow:hidden}
+.fnode.nl-ext::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,251,235,.8) 50%,transparent 100%);background-size:200% 100%;animation:extShim 2.8s linear 1s infinite;border-radius:inherit;pointer-events:none}
+.fnode.nl-resp{animation:nodeIn3 .5s cubic-bezier(.4,0,.2,1) both,respGlow 2.5s ease 1.5s infinite!important}
+/* FULL GRAPH */
+@keyframes fgIn{0%{opacity:0;transform:scale(.82) translateY(8px)}60%{transform:scale(1.03) translateY(-2px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.fg-node{opacity:0;animation:fgIn .5s cubic-bezier(.34,1.56,.64,1) both}
+.fg-node:hover rect{filter:brightness(.9);transition:filter .15s}
+</style>
+
+<script>
+/* INTERSECTION OBSERVER - main page entrance */
+(function(){
+  var io=new IntersectionObserver(function(ent){
+    ent.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var d=parseFloat(e.target.dataset.vd||0);
+      setTimeout(function(){e.target.classList.add('vis');},d);
+      io.unobserve(e.target);
+    });
+  },{threshold:.07});
+  var i=0;
+  document.querySelectorAll('.stat').forEach(function(el){el.dataset.vd=i*55;i++;io.observe(el);});
+  document.querySelectorAll('.shared').forEach(function(el){el.dataset.vd=300+i*40;io.observe(el);i++;});
+  document.querySelectorAll('.stage').forEach(function(el){el.dataset.vd=0;io.observe(el);});
+})();
+
+/* STATS COUNTER */
+(function(){
+  var co=new IntersectionObserver(function(ent){
+    ent.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var v=e.target.querySelector('.stat-val');
+      if(!v) return;
+      var tgt=parseInt(v.textContent);
+      if(isNaN(tgt)) return;
+      v.textContent='0';
+      var t0=performance.now();
+      (function tick(now){
+        var p=Math.min((now-t0)/950,1),ease=1-Math.pow(1-p,3);
+        v.textContent=Math.round(tgt*ease);
+        if(p<1) requestAnimationFrame(tick); else v.textContent=tgt;
+      })(t0);
+      co.unobserve(e.target);
+    });
+  },{threshold:.5});
+  document.querySelectorAll('.stat').forEach(function(el){co.observe(el);});
+})();
+
+/* ANIMATED SVG ARROW - replaces CSS farrow in backend flow */
+function renderFlowArrow(delay,color){
+  var id='fa'+Math.random().toString(36).substr(2,9);
+  var c=color||'#6366f1';
+  var d0=(delay%1.0).toFixed(3),d1=((delay+.33)%1.0).toFixed(3),d2=((delay+.66)%1.0).toFixed(3);
+  return '<div style="display:flex;justify-content:center;height:30px;width:100%">'
+    +'<svg width="24" height="30" viewBox="0 0 24 30" style="overflow:visible">'
+    +'<defs><marker id="'+id+'m" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">'
+    +'<path d="M0,0 L7,3.5 L0,7 Z" fill="'+c+'55"/></marker></defs>'
+    +'<path id="'+id+'" d="M12,0 L12,26" stroke="'+c+'22" stroke-width="2" fill="none" marker-end="url(#'+id+'m)"/>'
+    +'<circle r="3.5" fill="'+c+'" opacity=".9"><animateMotion dur="1s" repeatCount="indefinite" begin="'+d0+'s"><mpath href="#'+id+'"/></animateMotion></circle>'
+    +'<circle r="2.5" fill="'+c+'" opacity=".55"><animateMotion dur="1s" repeatCount="indefinite" begin="'+d1+'s"><mpath href="#'+id+'"/></animateMotion></circle>'
+    +'<circle r="1.8" fill="'+c+'" opacity=".3"><animateMotion dur="1s" repeatCount="indefinite" begin="'+d2+'s"><mpath href="#'+id+'"/></animateMotion></circle>'
+    +'</svg></div>';
+}
+
+/* OVERRIDE renderFlow to use animated arrows + better entrance */
+function renderFlow(flow,fid){
+  var col=flow.color||'#6366f1';
+  var html='<div class="legend">';
+  [['fe','#3b82f6','Frontend'],['api','#7c3aed','API Router'],['auth','#6b7280','Auth/RBAC'],
+   ['svc','#059669','Service Layer'],['ext','#d97706','External API'],
+   ['db','#dc2626','Database (click!)'],['resp','#3b82f6','Response']].forEach(function(x){
+    html+='<div class="leg-item"><div class="leg-dot" style="background:'+x[1]+'"></div>'+x[2]+'</div>';
+  });
+  html+='</div><div class="flow-diagram">';
+  var delay=0;
+  flow.steps.forEach(function(step,si){
+    if(step.split||step.n.length>1){
+      if(step.lbl) html+='<div class="split-lbl">'+step.lbl+'</div>';
+      html+='<div class="fstep split">';
+      step.n.forEach(function(n){html+=renderNode(n,delay,fid);delay+=0.13;});
+      html+='</div>';
+    } else {
+      html+='<div class="fstep">';
+      step.n.forEach(function(n){html+=renderNode(n,delay,fid);delay+=0.13;});
+      html+='</div>';
+    }
+    if(si<flow.steps.length-1){ html+=renderFlowArrow(delay,col); delay+=0.09; }
+  });
+  html+='</div>';
+  if(flow.dbw&&flow.dbw.length){
+    html+='<div class="db-writes" style="margin-top:14px"><div class="db-writes-title">🗄️ Database Writes Summary</div>';
+    flow.dbw.forEach(function(w){var op=w.split(' ')[0];html+='<div class="db-row"><span class="db-tag">'+op+'</span><span>'+w.slice(op.length+1)+'</span></div>';});
+    html+='</div>';
+  }
+  return html;
+}
+
+/* FULL ARCHITECTURE GRAPH - complete 7-layer redesign */
+function renderFullGraph(){
+  var nodes=[
+    {id:'browser',x:195,y:10,w:285,h:56,c:'#3b82f6',bg:'#eff6ff',t:'Browser / React Frontend',s:'RootApp.tsx · VisitCardShell.tsx (15K) · HMS/',flow:null},
+    {id:'fastapi',x:195,y:102,w:285,h:56,c:'#7c3aed',bg:'#f5f3ff',t:'FastAPI Application',s:'main.py · CORS · async · uvicorn :8000 · 36 routers',flow:null},
+    {id:'jwt',x:22,y:198,w:152,h:56,c:'#6b7280',bg:'#f8fafc',t:'JWT Auth',s:'HS256 · 12h expiry\ndependencies.py',flow:null},
+    {id:'tenant',x:219,y:198,w:152,h:56,c:'#475569',bg:'#f8fafc',t:'Tenant Context',s:'clinic_id from JWT\nall queries scoped',flow:null},
+    {id:'rbac',x:416,y:198,w:152,h:56,c:'#475569',bg:'#f8fafc',t:'RBAC Check',s:'12 roles · 36 routers\nrequire_permissions()',flow:null},
+    {id:'rv',x:5,y:295,w:116,h:56,c:'#6366f1',bg:'#eef2ff',t:'visits.py',s:'4,012 lines\nOPD·IPD·Voice·AI',flow:'opd-3'},
+    {id:'rp',x:133,y:295,w:116,h:56,c:'#059669',bg:'#ecfdf5',t:'pharmacy.py',s:'2,751 lines\nDispense·Stock',flow:'opd-5'},
+    {id:'rb',x:261,y:295,w:116,h:56,c:'#d97706',bg:'#fffbeb',t:'billing.py',s:'2,749 lines\nInvoice·TPA·PDF',flow:'opd-6'},
+    {id:'ri',x:389,y:295,w:116,h:56,c:'#6366f1',bg:'#eef2ff',t:'ipd.py',s:'Admission\nDischarge',flow:'ipd-1'},
+    {id:'rws',x:517,y:295,w:116,h:56,c:'#0e7490',bg:'#ecfeff',t:'realtime.py',s:'WebSocket\nqueue broadcast',flow:null},
+    {id:'st',x:5,y:393,w:129,h:56,c:'#059669',bg:'#ecfdf5',t:'visit_tariff.py',s:'Per-doctor overrides\ndoctor_rate_sync.py',flow:null},
+    {id:'sd',x:147,y:393,w:129,h:56,c:'#059669',bg:'#ecfdf5',t:'discharge.py',s:'finalize_discharge()\ngate checks · PDF',flow:'ipd-9'},
+    {id:'si',x:289,y:393,w:129,h:56,c:'#059669',bg:'#ecfdf5',t:'pharmacy_indents',s:'Indent→Issue\nIPD issue numbers',flow:'ipd-4'},
+    {id:'sl',x:431,y:393,w:129,h:56,c:'#059669',bg:'#ecfdf5',t:'lab_parameters',s:'Phases A-E\nDB-driven params',flow:'opd-4'},
+    {id:'ew',x:38,y:491,w:163,h:56,c:'#d97706',bg:'#fffbeb',t:'OpenAI Whisper',s:'audio/transcriptions\nwhisper-1 · Indian locale',flow:null},
+    {id:'eg',x:254,y:491,w:163,h:56,c:'#f59e0b',bg:'#fffbeb',t:'Gemini AI',s:'Prescription · Summary\nNotes · AI assistant',flow:null},
+    {id:'ea',x:470,y:491,w:163,h:56,c:'#d97706',bg:'#fffbeb',t:'ABDM / ABHA API',s:'Ayushman Bharat\nHealth ID verification',flow:null},
+    {id:'db1',x:4,y:589,w:97,h:56,c:'#dc2626',bg:'#fff5f5',t:'HMS.visits',s:'StageEnum·JSONB\nclinic_id scoped',flow:'opd-1'},
+    {id:'db2',x:113,y:589,w:97,h:56,c:'#dc2626',bg:'#fff5f5',t:'HMS.patients',s:'MRN·Aadhaar\nABHA linked',flow:'reg'},
+    {id:'db3',x:222,y:589,w:97,h:56,c:'#dc2626',bg:'#fff5f5',t:'HMS.pharmacy',s:'Stock·Batches\nLedger·Indents',flow:'opd-5'},
+    {id:'db4',x:331,y:589,w:97,h:56,c:'#dc2626',bg:'#fff5f5',t:'HMS.invoices',s:'DRAFT→FINAL\n→PAID·TPA',flow:'opd-6'},
+    {id:'db5',x:440,y:589,w:97,h:56,c:'#dc2626',bg:'#fff5f5',t:'HMS.beds',s:'10 room types\nstatus·visit_id',flow:'ipd-1'},
+    {id:'db6',x:549,y:589,w:97,h:56,c:'#dc2626',bg:'#fff5f5',t:'HMS.audit',s:'All changes\nstage transitions',flow:null}
+  ];
+
+  var edges=[
+    {f:'browser',t:'fastapi',c:'#6366f1',dur:1.0,lbl:'HTTP / WS'},
+    {f:'fastapi',t:'jwt',c:'#6b7280',dur:.7},
+    {f:'fastapi',t:'tenant',c:'#6b7280',dur:.85},
+    {f:'fastapi',t:'rbac',c:'#6b7280',dur:1.0},
+    {f:'jwt',t:'rv',c:'#6366f1',dur:1.0},
+    {f:'tenant',t:'rp',c:'#059669',dur:.9},
+    {f:'tenant',t:'rb',c:'#d97706',dur:1.0},
+    {f:'rbac',t:'ri',c:'#6366f1',dur:.9},
+    {f:'tenant',t:'rws',c:'#0e7490',dur:1.1},
+    {f:'rv',t:'st',c:'#059669',dur:.8},
+    {f:'ri',t:'sd',c:'#059669',dur:.9},
+    {f:'rp',t:'si',c:'#059669',dur:.8},
+    {f:'rv',t:'sl',c:'#c2410c',dur:1.0},
+    {f:'rv',t:'ew',c:'#d97706',dur:1.6,lbl:'audio bytes'},
+    {f:'rv',t:'eg',c:'#d97706',dur:1.9,lbl:'AI prompt'},
+    {f:'sd',t:'eg',c:'#d97706',dur:2.1},
+    {f:'rb',t:'ea',c:'#d97706',dur:1.7,lbl:'ABDM verify'},
+    {f:'rv',t:'db1',c:'#dc2626',dur:.7},
+    {f:'rv',t:'db2',c:'#dc2626',dur:.8},
+    {f:'rp',t:'db3',c:'#dc2626',dur:.7},
+    {f:'rb',t:'db4',c:'#dc2626',dur:.8},
+    {f:'ri',t:'db5',c:'#dc2626',dur:.7},
+    {f:'rv',t:'db6',c:'#dc2626',dur:1.0},
+    {f:'rws',t:'browser',c:'#0e7490',dur:1.4,back:true,lbl:'WS push'}
+  ];
+
+  var nm={};
+  nodes.forEach(function(n){nm[n.id]={cx:n.x+n.w/2,cy:n.y+n.h/2,top:n.y,bot:n.y+n.h,left:n.x,right:n.x+n.w};});
+
+  var W=660,H=670;
+  var layerDefs=[
+    {y:4,h:72,bg:'rgba(239,246,255,.25)',bdr:'rgba(191,219,254,.6)',lbl:'Frontend Layer',lc:'#3b82f6'},
+    {y:90,h:72,bg:'rgba(245,243,255,.25)',bdr:'rgba(221,214,254,.6)',lbl:'API Gateway',lc:'#7c3aed'},
+    {y:176,h:78,bg:'rgba(248,250,252,.7)',bdr:'rgba(226,232,240,.7)',lbl:'Middleware (Auth · Tenant · RBAC)',lc:'#6b7280'},
+    {y:268,h:83,bg:'rgba(238,242,255,.2)',bdr:'rgba(199,210,254,.4)',lbl:'Core Routers',lc:'#6366f1'},
+    {y:365,h:84,bg:'rgba(236,253,245,.2)',bdr:'rgba(167,243,208,.4)',lbl:'Domain Service Layer',lc:'#059669'},
+    {y:463,h:84,bg:'rgba(255,251,235,.3)',bdr:'rgba(253,230,138,.5)',lbl:'External APIs',lc:'#d97706'},
+    {y:561,h:74,bg:'rgba(255,245,245,.3)',bdr:'rgba(254,202,202,.5)',lbl:'PostgreSQL · HMS Schema',lc:'#dc2626'}
+  ];
+
+  var svg='<svg width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg" style="font-family:Segoe UI,system-ui,sans-serif">';
+
+  layerDefs.forEach(function(l){
+    svg+='<rect x="0" y="'+l.y+'" width="'+W+'" height="'+l.h+'" rx="8" fill="'+l.bg+'" stroke="'+l.bdr+'" stroke-width="1.2"/>';
+    svg+='<text x="8" y="'+(l.y+12)+'" font-size="8.5" font-weight="700" fill="'+l.lc+'" opacity=".55">'+l.lbl+'</text>';
+  });
+
+  svg+='<defs>';
+  edges.forEach(function(e,i){
+    e._id='eg'+i;
+    var s=nm[e.f],t=nm[e.t];
+    if(!s||!t) return;
+    var d;
+    if(e.back){
+      var rx=W-3;
+      d='M'+s.right+','+s.cy+' C'+rx+','+s.cy+' '+rx+','+t.cy+' '+t.right+','+t.cy;
+    } else {
+      var sx=s.cx,sy=s.bot,tx=t.cx,ty=t.top,cy=(sy+ty)/2;
+      d='M'+sx+','+sy+' C'+sx+','+cy+' '+tx+','+cy+' '+tx+','+ty;
+    }
+    svg+='<path id="'+e._id+'" d="'+d+'" fill="none"/>';
+  });
+  svg+='</defs>';
+
+  edges.forEach(function(e){
+    var s=nm[e.f],t=nm[e.t];
+    if(!s||!t||!e._id) return;
+    var d;
+    if(e.back){
+      var rx=W-3;
+      d='M'+s.right+','+s.cy+' C'+rx+','+s.cy+' '+rx+','+t.cy+' '+t.right+','+t.cy;
+    } else {
+      var sx=s.cx,sy=s.bot,tx=t.cx,ty=t.top,cy=(sy+ty)/2;
+      d='M'+sx+','+sy+' C'+sx+','+cy+' '+tx+','+cy+' '+tx+','+ty;
+    }
+    svg+='<path d="'+d+'" stroke="'+e.c+'2a" stroke-width="1.8" fill="none"'+(e.back?' stroke-dasharray="5,3"':'')+'/>';
+    if(e.lbl){
+      var mx=(nm[e.f].cx+nm[e.t].cx)/2+5,my=(nm[e.f].bot+nm[e.t].top)/2-2;
+      svg+='<text x="'+mx+'" y="'+my+'" font-size="8.5" fill="'+e.c+'" opacity=".75" font-weight="600">'+e.lbl+'</text>';
+    }
+    [[3.5,.9],[2.5,.56],[1.8,.3]].forEach(function(rd,i){
+      var beg=((e.dur*(i/3))%e.dur).toFixed(2);
+      svg+='<circle r="'+rd[0]+'" fill="'+e.c+'" opacity="'+rd[1]+'"><animateMotion dur="'+e.dur+'s" repeatCount="indefinite" begin="'+beg+'s"><mpath href="#'+e._id+'"/></animateMotion></circle>';
+    });
+  });
+
+  nodes.forEach(function(n,ni){
+    var delay=(ni*0.045).toFixed(2);
+    var click=n.flow?'onclick="closeFg();openModal(\''+n.flow+'\')"':'';
+    var cursor=n.flow?' style="cursor:pointer"':'';
+    svg+='<g class="fg-node" style="animation-delay:'+delay+'s" '+click+'>';
+    svg+='<rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="8" fill="'+n.bg+'" stroke="'+n.c+'" stroke-width="1.5"'+cursor+'/>';
+    svg+='<text x="'+(n.x+n.w/2)+'" y="'+(n.y+20)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+n.c+'">'+n.t+'</text>';
+    n.s.split('\n').forEach(function(sl,si){
+      svg+='<text x="'+(n.x+n.w/2)+'" y="'+(n.y+33+si*12)+'" text-anchor="middle" font-size="9" fill="#64748b">'+sl+'</text>';
+    });
+    if(n.flow) svg+='<text x="'+(n.x+n.w-5)+'" y="'+(n.y+n.h-5)+'" text-anchor="end" font-size="8" fill="'+n.c+'" opacity=".6">click</text>';
+    svg+='</g>';
+  });
+
+  svg+='</svg>';
+
+  var leg=[['#3b82f6','Frontend'],['#7c3aed','API'],['#6b7280','Middleware'],['#6366f1','Visits/IPD'],['#059669','Services'],['#d97706','External APIs'],['#dc2626','Database']];
+  var legHtml=leg.map(function(x){return '<span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#475569"><span style="width:9px;height:9px;border-radius:50%;background:'+x[0]+';display:inline-block;flex-shrink:0"></span>'+x[1]+'</span>';}).join('');
+
+  return '<div style="overflow:auto;padding:2px">'+svg+'</div>'
+    +'<div style="margin-top:10px;padding:8px 12px;background:#f8fafc;border-radius:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
+    +'<span style="font-size:10px;font-weight:700;color:#0f172a">LEGEND</span>'+legHtml
+    +'<span style="margin-left:auto;font-size:10px;color:#94a3b8;font-style:italic">Dots = live data packets &middot; Click coloured nodes &rarr; backend flow</span>'
+    +'</div>';
+}
+</script>
+
+</body>
+</html>
