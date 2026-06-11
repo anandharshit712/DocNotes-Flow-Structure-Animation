@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <title>HMS — Patient Journey Flow</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E"
+    />
     <style>
       *,
       *::before,
@@ -61,12 +65,12 @@
         flex-shrink: 0;
       }
       .tb-title {
-        font-size: 15px;
+        font-size: 19px;
         font-weight: 700;
         letter-spacing: -0.3px;
       }
       .tb-sub {
-        font-size: 10px;
+        font-size: 12px;
         color: #64748b;
       }
       .tb-div {
@@ -188,12 +192,12 @@
         flex-wrap: wrap;
       }
       .jlabel {
-        font-size: 10px;
-        font-weight: 700;
+        font-size: 13px;
+        font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color: #94a3b8;
-        min-width: 36px;
+        min-width: 46px;
         flex-shrink: 0;
       }
       .jpill {
@@ -1048,6 +1052,30 @@
         background: #cbd5e1;
         border-radius: 3px;
       }
+      /* CONTROLS BAR (lane filter, roles, graph buttons) */
+      .ctrlbar {
+        background: #fff;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 20px;
+        flex-wrap: wrap;
+      }
+      /* VIEW MODE (Simple / Technical) — simple is default */
+      body:not(.tech-mode) .t-only {
+        display: none !important;
+      }
+      body.tech-mode .s-only {
+        display: none !important;
+      }
+      body:not(.tech-mode) .node-file {
+        display: none !important;
+      }
+      .vt-btn.vt-on {
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        color: #fff;
+      }
     </style>
   </head>
   <body>
@@ -1057,18 +1085,24 @@
       <div>
         <div class="tb-title">HMS Patient Journey</div>
         <div class="tb-sub">
-          DocNotes · Full OPD &amp; IPD with backend data flows
+          <span class="t-only">DocNotes · Full OPD &amp; IPD with backend data flows</span
+          ><span class="s-only">DocNotes · A patient's complete journey through the clinic &amp; hospital</span>
         </div>
       </div>
-      <div class="tb-div"></div>
-      <div class="lane-toggle">
-        <button class="lt-btn ba" onclick="setLane('both', this)">Both</button>
-        <button class="lt-btn" onclick="setLane('opd', this)">OPD</button>
-        <button class="lt-btn" onclick="setLane('ipd', this)">IPD</button>
+      <div class="lane-toggle" style="margin-left: auto">
+        <button class="lt-btn vt-btn vt-on" onclick="setView('simple', this)">
+          🙂 Simple
+        </button>
+        <button class="lt-btn vt-btn" onclick="setView('tech', this)">
+          ⚙️ Technical
+        </button>
       </div>
-      <div class="tb-div"></div>
+    </div>
+
+    <!-- CONTROLS BAR -->
+    <div class="ctrlbar">
       <div class="role-bar">
-        <span style="font-size: 10px; color: #94a3b8; font-weight: 600"
+        <span style="font-size: 13px; color: #94a3b8; font-weight: 800"
           >Role:</span
         >
         <button class="role-chip active" onclick="filterRole('all', this)">
@@ -1091,11 +1125,11 @@
           Billing
         </button>
       </div>
-      <div class="tb-div"></div>
-      <button class="fullgraph-btn" onclick="openFullGraph()">
+      <div class="tb-div t-only"></div>
+      <button class="fullgraph-btn t-only" onclick="openFullGraph()">
         🕸 Full Backend Graph
       </button>
-      <button class="dbg-btn" onclick="openDbGraph()">
+      <button class="dbg-btn t-only" onclick="openDbGraph()">
         🗄️ DB Schema Graph
       </button>
     </div>
@@ -1148,27 +1182,45 @@
       <div class="stats">
         <div class="stat">
           <div class="stat-val" style="color: #6366f1">7</div>
-          <div class="stat-lbl">OPD Stages</div>
+          <div class="stat-lbl">
+            <span class="t-only">OPD Stages</span
+            ><span class="s-only">Clinic Visit Steps</span>
+          </div>
         </div>
         <div class="stat">
           <div class="stat-val" style="color: #059669">9</div>
-          <div class="stat-lbl">IPD Stages</div>
+          <div class="stat-lbl">
+            <span class="t-only">IPD Stages</span
+            ><span class="s-only">Hospital Stay Steps</span>
+          </div>
         </div>
         <div class="stat">
           <div class="stat-val" style="color: #f59e0b">3</div>
-          <div class="stat-lbl">Invoice States</div>
+          <div class="stat-lbl">
+            <span class="t-only">Invoice States</span
+            ><span class="s-only">Bill Stages</span>
+          </div>
         </div>
         <div class="stat">
           <div class="stat-val" style="color: #ef4444">10</div>
-          <div class="stat-lbl">Bed Types</div>
+          <div class="stat-lbl">
+            <span class="t-only">Bed Types</span
+            ><span class="s-only">Types of Beds</span>
+          </div>
         </div>
         <div class="stat">
           <div class="stat-val" style="color: #8b5cf6">12</div>
-          <div class="stat-lbl">RBAC Roles</div>
+          <div class="stat-lbl">
+            <span class="t-only">RBAC Roles</span
+            ><span class="s-only">Staff Roles</span>
+          </div>
         </div>
         <div class="stat">
           <div class="stat-val" style="color: #0ea5e9">36</div>
-          <div class="stat-lbl">API Routers</div>
+          <div class="stat-lbl">
+            <span class="t-only">API Routers</span
+            ><span class="s-only">System Sections</span>
+          </div>
         </div>
       </div>
 
@@ -1193,8 +1245,13 @@
               Patient Registration &amp; Appointment Booking
             </div>
             <div class="shared-sub">
-              Shared entry point · Multi-tenant · ABHA/ABDM · MRN generation ·
-              Consent
+              <span class="t-only"
+                >Shared entry point · Multi-tenant · ABHA/ABDM · MRN generation
+                · Consent</span
+              ><span class="s-only"
+                >Every patient starts here · Gets a unique hospital ID number ·
+                Permission for treatment taken</span
+              >
             </div>
           </div>
           <div style="display: flex; gap: 5px; flex-shrink: 0">
@@ -1270,9 +1327,17 @@
                 <div class="snum">1</div>
                 <div class="semoji">📋</div>
                 <div style="flex: 1">
-                  <div class="stitle">Admin Intake</div>
+                  <div class="stitle">
+                    <span class="t-only">Admin Intake</span
+                    ><span class="s-only">Front Desk Check-in</span>
+                  </div>
                   <div class="ssub">
-                    Stage: ADMIN_INTAKE · Visit created · Doctor assigned
+                    <span class="t-only"
+                      >Stage: ADMIN_INTAKE · Visit created · Doctor
+                      assigned</span
+                    ><span class="s-only"
+                      >Patient checked in · Visit started · Doctor chosen</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
@@ -1280,14 +1345,23 @@
                   ><span class="badge ba">Admin Staff</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">POST /visits</span
                 ><span class="chip">JWT Auth</span
                 ><span class="chip">Tariff resolution</span
                 ><span class="chip">OPD card PDF</span
                 ><span class="chip">WebSocket</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Visit slip made</span
+                ><span class="chip">Identity checked</span
+                ><span class="chip">Doctor's fee applied</span
+                ><span class="chip">Queue updates live</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1306,22 +1380,39 @@
                 <div class="snum">2</div>
                 <div class="semoji">🩺</div>
                 <div style="flex: 1">
-                  <div class="stitle">Nurse Triage</div>
+                  <div class="stitle">
+                    <span class="t-only">Nurse Triage</span
+                    ><span class="s-only">Nurse Check-up</span>
+                  </div>
                   <div class="ssub">
-                    Stage: NURSE_TRIAGE · Vitals · Chief complaint
+                    <span class="t-only"
+                      >Stage: NURSE_TRIAGE · Vitals · Chief complaint</span
+                    ><span class="s-only"
+                      >Nurse measures BP, pulse, temperature · Notes why the
+                      patient came</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge bn">Nurse</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">PATCH /boxes/{id}</span
                 ><span class="chip">vitalsValidation.ts</span
                 ><span class="chip">BP/HR/SpO2</span
                 ><span class="chip">Phase 5 sync</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Vitals recorded</span
+                ><span class="chip">Typos caught instantly</span
+                ><span class="chip">BMI auto-calculated</span
+                ><span class="chip">Doctor sees it right away</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1340,22 +1431,40 @@
                 <div class="snum">3</div>
                 <div class="semoji">👨‍⚕️</div>
                 <div style="flex: 1">
-                  <div class="stitle">Doctor Review</div>
+                  <div class="stitle">
+                    <span class="t-only">Doctor Review</span
+                    ><span class="s-only">Doctor Consultation</span>
+                  </div>
                   <div class="ssub">
-                    Stage: DOCTOR_REVIEW · Voice AI · Prescription · ICD-10
+                    <span class="t-only"
+                      >Stage: DOCTOR_REVIEW · Voice AI · Prescription ·
+                      ICD-10</span
+                    ><span class="s-only"
+                      >Doctor examines · Speaks or types notes · Prescription
+                      prepared</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge bd">Doctor</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">OpenAI Whisper</span
                 ><span class="chip">Gemini AI</span
                 ><span class="chip">_generate_prescription()</span
                 ><span class="chip">Prescription PDF</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Voice turned into text</span
+                ><span class="chip">AI organizes notes</span
+                ><span class="chip">Prescription made</span
+                ><span class="chip">Printable copy</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1374,9 +1483,16 @@
                 <div class="snum">4</div>
                 <div class="semoji">🧪</div>
                 <div style="flex: 1">
-                  <div class="stitle">Lab &amp; Radiology</div>
+                  <div class="stitle">
+                    <span class="t-only">Lab &amp; Radiology</span
+                    ><span class="s-only">Lab Tests &amp; X-rays</span>
+                  </div>
                   <div class="ssub">
-                    Results entry · OCR upload · DB-driven params
+                    <span class="t-only"
+                      >Results entry · OCR upload · DB-driven params</span
+                    ><span class="s-only"
+                      >Tests done · Results checked against normal ranges</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
@@ -1384,12 +1500,20 @@
                   ><span class="badge bl">Radiology Tech</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">POST /investigations</span
                 ><span class="chip">ocr_lab.py</span
                 ><span class="chip">lab_parameters.py</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Tests ordered</span
+                ><span class="chip">Scanned reports read automatically</span
+                ><span class="chip">Abnormal values flagged</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1408,21 +1532,36 @@
                 <div class="snum">5</div>
                 <div class="semoji">💊</div>
                 <div style="flex: 1">
-                  <div class="stitle">Pharmacy Dispense</div>
+                  <div class="stitle">
+                    <span class="t-only">Pharmacy Dispense</span
+                    ><span class="s-only">Pharmacy — Medicines Given</span>
+                  </div>
                   <div class="ssub">
-                    Stage: ADMIN_DISPATCH · FIFO batch · Invoice
+                    <span class="t-only"
+                      >Stage: ADMIN_DISPATCH · FIFO batch · Invoice</span
+                    ><span class="s-only"
+                      >Medicines given from stock · Pharmacy bill made</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge bp">Pharmacist</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">POST /pharmacy/dispense</span
                 ><span class="chip">_pick_batch_for_issue()</span
                 ><span class="chip">SELECT FOR UPDATE</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Oldest stock used first</span
+                ><span class="chip">Exact price + tax</span
+                ><span class="chip">Stock count auto-reduced</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1441,21 +1580,37 @@
                 <div class="snum">6</div>
                 <div class="semoji">💰</div>
                 <div style="flex: 1">
-                  <div class="stitle">OPD Billing</div>
+                  <div class="stitle">
+                    <span class="t-only">OPD Billing</span
+                    ><span class="s-only">Visit Bill &amp; Payment</span>
+                  </div>
                   <div class="ssub">
-                    Invoice DRAFT→FINAL→PAID · TPA · Partial payments
+                    <span class="t-only"
+                      >Invoice DRAFT→FINAL→PAID · TPA · Partial payments</span
+                    ><span class="s-only"
+                      >All charges in one bill · Payment taken · Insurance
+                      handled</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge bb">Accountant</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">_resolved_catalog_pricing()</span
                 ><span class="chip">TPA settlement</span
                 ><span class="chip">Bill PDF</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">One combined bill</span
+                ><span class="chip">Insurance share settled</span
+                ><span class="chip">Printable bill</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1474,9 +1629,17 @@
                 <div class="snum">7</div>
                 <div class="semoji">✅</div>
                 <div style="flex: 1">
-                  <div class="stitle">Visit Close &amp; Dispatch</div>
+                  <div class="stitle">
+                    <span class="t-only">Visit Close &amp; Dispatch</span
+                    ><span class="s-only">Visit Wrap-up</span>
+                  </div>
                   <div class="ssub">
-                    Stage: ADMIN_DISPATCH · Discharge summary · Audit
+                    <span class="t-only"
+                      >Stage: ADMIN_DISPATCH · Discharge summary · Audit</span
+                    ><span class="s-only"
+                      >Visit completed · Summary written · Records filed
+                      safely</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
@@ -1484,12 +1647,20 @@
                   ><span class="badge bd">Doctor</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">Gemini discharge summary</span
                 ><span class="chip">platform_tracking.py</span
                 ><span class="chip">Audit trail</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">AI writes the summary</span
+                ><span class="chip">Queue updated</span
+                ><span class="chip">Permanent record kept</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1527,21 +1698,38 @@
                 <div class="snum">1</div>
                 <div class="semoji">🛏️</div>
                 <div style="flex: 1">
-                  <div class="stitle">Admission &amp; Bed Assignment</div>
+                  <div class="stitle">
+                    <span class="t-only">Admission &amp; Bed Assignment</span
+                    ><span class="s-only">Admission &amp; Bed</span>
+                  </div>
                   <div class="ssub">
-                    10 bed types · Tariff auto-resolved · Daily charges start
+                    <span class="t-only"
+                      >10 bed types · Tariff auto-resolved · Daily charges
+                      start</span
+                    ><span class="s-only"
+                      >Bed chosen &amp; reserved · Daily room charges
+                      begin</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge ba">Admin Intake</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">POST /visits (IPD)</span
                 ><span class="chip">bed_management.py</span
                 ><span class="chip">409 on conflict</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Bed double-checked as free</span
+                ><span class="chip">Room rate auto-set</span
+                ><span class="chip">No double-booking</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1560,21 +1748,37 @@
                 <div class="snum">2</div>
                 <div class="semoji">🩺</div>
                 <div style="flex: 1">
-                  <div class="stitle">Nursing Care (Ongoing)</div>
+                  <div class="stitle">
+                    <span class="t-only">Nursing Care (Ongoing)</span
+                    ><span class="s-only">Nursing Care — Day &amp; Night</span>
+                  </div>
                   <div class="ssub">
-                    Repeated vitals · Shift notes · Consumables to bill
+                    <span class="t-only"
+                      >Repeated vitals · Shift notes · Consumables to bill</span
+                    ><span class="s-only"
+                      >Round-the-clock care · Readings &amp; supplies noted
+                      every shift</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge bn">Nurse</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">PATCH /boxes/{id}</span
                 ><span class="chip">INSERT visit_charges</span
                 ><span class="chip">Phase 5 sync</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Vitals every shift</span
+                ><span class="chip">Supplies added to bill</span
+                ><span class="chip">Doctor sees the trend</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1593,21 +1797,37 @@
                 <div class="snum">3</div>
                 <div class="semoji">👨‍⚕️</div>
                 <div style="flex: 1">
-                  <div class="stitle">Doctor Rounds (Repeated)</div>
+                  <div class="stitle">
+                    <span class="t-only">Doctor Rounds (Repeated)</span
+                    ><span class="s-only">Doctor's Daily Rounds</span>
+                  </div>
                   <div class="ssub">
-                    DOCTOR_REVIEW · Progress notes · Consults · Orders
+                    <span class="t-only"
+                      >DOCTOR_REVIEW · Progress notes · Consults · Orders</span
+                    ><span class="s-only"
+                      >Doctor visits daily · Notes progress · Orders tests or
+                      medicines</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge bd">Doctor</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">rounds charge</span
                 ><span class="chip">POST /investigations</span
                 ><span class="chip">indent trigger</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Daily progress notes</span
+                ><span class="chip">New tests ordered</span
+                ><span class="chip">Medicines requested</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1626,9 +1846,16 @@
                 <div class="snum">4</div>
                 <div class="semoji">📦</div>
                 <div style="flex: 1">
-                  <div class="stitle">Pharmacy Indents (IPD)</div>
+                  <div class="stitle">
+                    <span class="t-only">Pharmacy Indents (IPD)</span
+                    ><span class="s-only">Ward Medicine Requests</span>
+                  </div>
                   <div class="ssub">
-                    Indent → Issue → Return · FIFO · IPD issue numbers
+                    <span class="t-only"
+                      >Indent → Issue → Return · FIFO · IPD issue numbers</span
+                    ><span class="s-only"
+                      >Ward asks for medicines · Pharmacy issues from stock</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
@@ -1636,11 +1863,19 @@
                   ><span class="badge bn">Nurse</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">pharmacy_indents.py</span
                 ><span class="chip">_generate_unique_ipd_issue_no()</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Request → issue → trace</span
+                ><span class="chip">Numbered issue slips</span
+                ><span class="chip">Stock always tracked</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1659,21 +1894,38 @@
                 <div class="snum">5</div>
                 <div class="semoji">🧪</div>
                 <div style="flex: 1">
-                  <div class="stitle">Lab (IPD — Serial)</div>
+                  <div class="stitle">
+                    <span class="t-only">Lab (IPD — Serial)</span
+                    ><span class="s-only">Daily Lab Tests</span>
+                  </div>
                   <div class="ssub">
-                    Repeated orders · Serial monitoring · Critical alerts
+                    <span class="t-only"
+                      >Repeated orders · Serial monitoring · Critical
+                      alerts</span
+                    ><span class="s-only"
+                      >Repeated tests track progress · Dangerous values raise
+                      alerts</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge bl">Lab Tech</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">serial labs</span
                 ><span class="chip">lab_parameters.py</span
                 ><span class="chip">phase 5 doc sync</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Repeat tests</span
+                ><span class="chip">Day-by-day trend</span
+                ><span class="chip">Critical alerts</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1692,9 +1944,18 @@
                 <div class="snum">6</div>
                 <div class="semoji">🏥</div>
                 <div style="flex: 1">
-                  <div class="stitle">Operation Theatre</div>
+                  <div class="stitle">
+                    <span class="t-only">Operation Theatre</span
+                    ><span class="s-only">Operation / Surgery</span>
+                  </div>
                   <div class="ssub">
-                    OT booking · Surgery packages · Anesthesia · Charges
+                    <span class="t-only"
+                      >OT booking · Surgery packages · Anesthesia ·
+                      Charges</span
+                    ><span class="s-only"
+                      >Surgery booked &amp; done · Notes filed · Cost added to
+                      bill</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
@@ -1702,12 +1963,20 @@
                   ><span class="badge bn">OT Nurse</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">OT packages catalog</span
                 ><span class="chip">INSERT visit_charges</span
                 ><span class="chip">OT notes doc</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Fixed package prices</span
+                ><span class="chip">Surgery notes filed</span
+                ><span class="chip">Charge on the bill</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1726,9 +1995,17 @@
                 <div class="snum">7</div>
                 <div class="semoji">📋</div>
                 <div style="flex: 1">
-                  <div class="stitle">Discharge Planning</div>
+                  <div class="stitle">
+                    <span class="t-only">Discharge Planning</span
+                    ><span class="s-only">Going-Home Plan</span>
+                  </div>
                   <div class="ssub">
-                    AI discharge summary · Discharge Rx · Follow-up
+                    <span class="t-only"
+                      >AI discharge summary · Discharge Rx · Follow-up</span
+                    ><span class="s-only"
+                      >Stay summary written · Take-home medicines · Follow-up
+                      plan</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
@@ -1736,12 +2013,20 @@
                   ><span class="badge ba">Admin Staff</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">Gemini summary</span
                 ><span class="chip">INSERT visit_documents</span
                 ><span class="chip">Discharge PDF</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">AI drafts the summary</span
+                ><span class="chip">Take-home medicines</span
+                ><span class="chip">Printable papers</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1760,21 +2045,37 @@
                 <div class="snum">8</div>
                 <div class="semoji">💰</div>
                 <div style="flex: 1">
-                  <div class="stitle">Final IPD Billing</div>
+                  <div class="stitle">
+                    <span class="t-only">Final IPD Billing</span
+                    ><span class="s-only">Final Hospital Bill</span>
+                  </div>
                   <div class="ssub">
-                    Full cost aggregation · TPA · Partial payments
+                    <span class="t-only"
+                      >Full cost aggregation · TPA · Partial payments</span
+                    ><span class="s-only"
+                      >Every cost added up · Insurance settled · Paying in parts
+                      OK</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
                   <span class="badge bb">Accountant</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">_build_ipd_pdf_context()</span
                 ><span class="chip">bed rent calc</span
                 ><span class="chip">TPA claim</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Room rent counted</span
+                ><span class="chip">Insurance share</span
+                ><span class="chip">Pay in installments</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
           <div class="conn"><div class="conn-line"></div></div>
@@ -1793,9 +2094,17 @@
                 <div class="snum">9</div>
                 <div class="semoji">🚪</div>
                 <div style="flex: 1">
-                  <div class="stitle">Discharge Finalization</div>
+                  <div class="stitle">
+                    <span class="t-only">Discharge Finalization</span
+                    ><span class="s-only">Going Home — Final Step</span>
+                  </div>
                   <div class="ssub">
-                    finalize_discharge() · Bed released · ABDM · Audit
+                    <span class="t-only"
+                      >finalize_discharge() · Bed released · ABDM · Audit</span
+                    ><span class="s-only"
+                      >Final checks · Patient goes home · Bed freed for the
+                      next patient</span
+                    >
                   </div>
                 </div>
                 <div class="stage-badges">
@@ -1803,12 +2112,20 @@
                   ><span class="badge bb">Accountant</span>
                 </div>
               </div>
-              <div class="stage-chips">
+              <div class="stage-chips t-only">
                 <span class="chip">domain_services/discharge.py</span
                 ><span class="chip">UPDATE beds</span
                 ><span class="chip">Break Glass log</span>
               </div>
-              <div class="stage-hint">Click to view backend data flow →</div>
+              <div class="stage-chips s-only">
+                <span class="chip">Final safety checks</span
+                ><span class="chip">Bed freed up</span
+                ><span class="chip">Papers archived</span>
+              </div>
+              <div class="stage-hint">
+                <span class="t-only">Click to view backend data flow →</span
+                ><span class="s-only">Click to see how this step works →</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1837,8 +2154,13 @@
               Post-Discharge — Analytics, Platform Tracking &amp; Follow-up
             </div>
             <div class="shared-sub">
-              Shared across OPD &amp; IPD · Analytics dashboard · Ask AI ·
-              Follow-up queue
+              <span class="t-only"
+                >Shared across OPD &amp; IPD · Analytics dashboard · Ask AI ·
+                Follow-up queue</span
+              ><span class="s-only"
+                >After the visit · Reports &amp; numbers for managers ·
+                Follow-up reminders for patients</span
+              >
             </div>
           </div>
           <div
@@ -3617,6 +3939,840 @@
       };
     </script>
     <script>
+      /* ── VIEW MODE (Simple / Technical) ─────────────────────────
+         Simple is the default. TECH=true shows the original
+         technical content untouched. */
+      var TECH = false;
+      function setView(mode, btn) {
+        TECH = mode === "tech";
+        document.body.classList.toggle("tech-mode", TECH);
+        document.querySelectorAll(".vt-btn").forEach(function (b) {
+          b.classList.remove("vt-on");
+        });
+        btn.classList.add("vt-on");
+        if (typeof _currentFlowId !== "undefined" && _currentFlowId)
+          openModal(_currentFlowId);
+      }
+
+      /* Simple-mode layer labels (legend + node tags) */
+      var L_SIMPLE = {
+        fe: "On the Screen",
+        api: "Request Sent",
+        auth: "Security Check",
+        svc: "System Works",
+        ext: "Outside Helper",
+        db: "Record Book",
+        resp: "Reply Back",
+      };
+
+      /* Simple-mode names for split-step labels */
+      var NT_LBL = {
+        "Path A — Voice Dictation": "Two ways to take notes",
+        "Path B — Prescription": "Making the prescription",
+        "Payment Sub-flow": "Taking the payment",
+        Settlement: "Insurance & the printed bill",
+        "TPA / Insurance": "Insurance & paying in parts",
+      };
+
+      /* ── NT: plain-language translation of every flow ──────────
+         Keyed by flow id → node title. Same structure & order as
+         FLOWS; only the words change. */
+      var NT = {
+        reg: {
+          title: "Patient Registration",
+          sub: "How a brand-new patient gets added to the hospital's records",
+          n: {
+            "Browser: Registration Form": {
+              t: "Front desk fills the form",
+              d: "Staff type the patient's name, birth date, gender, phone and address.\nThe patient agrees to share their details (consent).\nA government health ID (ABHA) can be added if the patient has one.",
+            },
+            "POST /patients": {
+              t: "Form travels to the system",
+              d: "When staff click Save, the filled form is sent\nto the hospital's central system.",
+            },
+            "JWT Auth + RBAC": {
+              t: "Security guard check",
+              d: "Before anything happens, the system checks WHO is asking:\nis this a real, logged-in staff member?\nAnd is this person allowed to register patients?",
+            },
+            "get_tenant_context()": {
+              t: "Which clinic is this?",
+              d: "The system notes which clinic or branch this staff member\nbelongs to, so the patient's record stays with the right clinic.",
+            },
+            "_generate_mrn()": {
+              t: "Unique patient number created",
+              d: "Every patient gets their own hospital ID number —\nlike a membership number that is never repeated.",
+            },
+            "Aadhaar Encrypt (if ABHA)": {
+              t: "ID details locked in a safe",
+              d: "If a government ID was given, it is scrambled (encrypted)\nso nobody can read it even if they peek at the records.",
+            },
+            "INSERT HMS.patients": {
+              t: "Patient written into the record book",
+              d: "All the details are saved into the hospital's permanent records.\nThe record belongs only to this clinic.",
+            },
+            "_sync_patient_phase2_projection()": {
+              t: "Quick-lookup copy made",
+              d: "A small summary copy is also kept, so the front desk can find\nthis patient instantly by name or phone next time.",
+            },
+            "201 Created → PatientRead": {
+              t: "Done — patient registered",
+              d: "The screen shows a success message\nwith the patient's new hospital ID number.",
+            },
+          },
+          dbw: [
+            "The patient's full details are written into the records",
+            "A quick-search summary of the patient is also saved",
+          ],
+        },
+
+        "opd-1": {
+          title: "Front Desk Check-in — Visit Created",
+          sub: "The front desk starts a visit and assigns a doctor",
+          n: {
+            "Browser: Create Visit Form": {
+              t: "Front desk starts a visit",
+              d: "Staff find the patient by their ID number,\npick the doctor and department,\nand take the patient's consent for treatment.",
+            },
+            "POST /visits": {
+              t: "Visit details sent to the system",
+              d: "Clicking Save sends the visit details\nto the central system.",
+            },
+            "JWT + RBAC + Tenant Context": {
+              t: "Security guard check",
+              d: "The system confirms the staff member is genuine,\nallowed to create visits, and from the right clinic.",
+            },
+            "_resolve_visit_tariff_class_for_visit()": {
+              t: "Doctor's fee looked up",
+              d: "The system checks the chosen doctor's consultation fee,\nso the bill later uses the correct prices.",
+            },
+            "INSERT HMS.visits": {
+              t: "Visit written into the records",
+              d: "A new visit entry is saved — patient, doctor, date —\nmarked as being at the 'front desk' step.",
+            },
+            "OPD Card PDF": {
+              t: "Visit slip prepared",
+              d: "A printable visit card is made with the patient's\nname, ID number, doctor and date.",
+            },
+            "WebSocket Broadcast": {
+              t: "Waiting-room screens update",
+              d: "All queue screens in the clinic refresh instantly,\nso staff see the new patient in line right away.",
+            },
+            "201 Created → VisitRead": {
+              t: "Done — patient is in the queue",
+              d: "A success message shows, and the patient\nappears in the doctor's queue.",
+            },
+          },
+          dbw: [
+            "A new visit entry is saved in the records",
+            "A quick-view copy is saved so queue screens load fast",
+          ],
+        },
+
+        "opd-2": {
+          title: "Nurse Check-up — Measurements & Notes",
+          sub: "The nurse records vital signs before the doctor sees the patient",
+          n: {
+            "Browser: Vitals Form": {
+              t: "Nurse measures the patient",
+              d: "Blood pressure, pulse, oxygen level, temperature, weight, height.\nWhy the patient came in, and any allergies.\nThe form catches typing mistakes (like impossible values) right away.",
+            },
+            "PATCH /boxes/{visit_id}": {
+              t: "Readings sent to the system",
+              d: "The nurse's entries travel to the central system\nto be added to this patient's visit.",
+            },
+            "_allowed_for_role(NURSE, NURSE_TRIAGE)": {
+              t: "Is a nurse allowed at this step?",
+              d: "The system checks: yes, nurses may update a visit\nat this step. Anyone with the wrong role is politely refused.",
+            },
+            "SELECT HMS.visits FOR UPDATE": {
+              t: "Visit file briefly held",
+              d: "The system 'holds' this patient's file for a moment so two\npeople can't write on it at the same time and mix things up.",
+            },
+            "_ensure_vitals_dict()": {
+              t: "Readings tidied up",
+              d: "The entries are neatened into a standard order.\nBMI is calculated automatically from height and weight.",
+            },
+            "UPDATE HMS.visits + audit": {
+              t: "Readings written into the records",
+              d: "The vital signs are saved and the visit moves to the\n'nurse check-up' step. A diary note records\nwho changed what, and when.",
+            },
+            "_sync_visit_phase5_projection()": {
+              t: "Quick-view copy updated",
+              d: "A summary copy is refreshed so the doctor's screen\nshows the fresh readings instantly.",
+            },
+            "200 OK → VisitRead": {
+              t: "Done — ready for the doctor",
+              d: "The screen confirms, and the doctor\ncan now see all the readings.",
+            },
+          },
+          dbw: [
+            "The patient's vital signs are saved on the visit",
+            "A diary note records who changed what (audit)",
+            "The quick-view copy is refreshed",
+          ],
+        },
+
+        "opd-3": {
+          title: "Doctor Consultation — Notes & Prescription",
+          sub: "The doctor examines, dictates or types notes, and a prescription is prepared",
+          n: {
+            "Browser: VisitCardShell.tsx": {
+              t: "Doctor opens the patient's card",
+              d: "Everything about the patient on one screen.\nThe doctor can speak notes aloud or type them.\nAn AI helper is available too.",
+            },
+            "MediaRecorder API": {
+              t: "Doctor speaks, screen records",
+              d: "The doctor dictates findings out loud;\nthe screen records it like a voice memo.",
+            },
+            "Manual Notes Path": {
+              t: "Or the doctor types notes",
+              d: "The doctor can also type notes directly,\nsearch standard diagnosis names, and use AI help.",
+            },
+            "POST /boxes/{visit_id}/voice-notes": {
+              t: "Recording sent to the system",
+              d: "The voice recording travels to the central system.\nFirst, the system checks a doctor is allowed at this step.",
+            },
+            "_write_voice_file()": {
+              t: "Recording stored safely",
+              d: "The audio file is kept inside\nthis patient's visit folder.",
+            },
+            "OpenAI Whisper API": {
+              t: "Speech turned into text",
+              d: "A speech-recognition service (like voice typing on your phone)\nlistens to the recording and writes it out word by word.",
+            },
+            "_invoke_voice_agent()": {
+              t: "AI reads the notes",
+              d: "An AI assistant reads the written-out notes together with\nthe visit details, and organizes them properly.",
+            },
+            "Gemini API Response": {
+              t: "AI returns organized notes",
+              d: "The AI sends back tidy, sorted notes:\nthe readings, the diagnosis,\nand a medicines list with doses.",
+            },
+            "_apply_voice_agent_result()": {
+              t: "Notes filed into the visit",
+              d: "The organized notes are placed into the right sections\nof the patient's visit — nothing lost, nothing mixed up.",
+            },
+            "_generate_prescription()": {
+              t: "Prescription drafted",
+              d: "A medicines list is drafted, and each medicine is matched\nagainst the pharmacy's own catalog for exact names.",
+            },
+            "_build_prescription_pdf()": {
+              t: "Prescription made printable",
+              d: "A clean prescription on the clinic letterhead —\npatient, doctor, medicines.\nIt can also be emailed to the patient.",
+            },
+            "DB Writes (all async)": {
+              t: "Everything written to records",
+              d: "The doctor's notes, the diagnosis, the recording's text and\nthe prescription are all saved to the patient's file,\nplus a diary note of who did what.",
+            },
+            "200 OK → VoiceNoteRead + VisitRead": {
+              t: "Done — consultation recorded",
+              d: "The doctor sees the written-out notes and all changes applied.\nThe prescription is ready to print or download.",
+            },
+          },
+          dbw: [
+            "The voice recording and its written-out text are saved",
+            "The doctor's notes and diagnosis are saved on the visit",
+            "The prescription document is saved",
+            "A diary note records the change (audit)",
+          ],
+        },
+
+        "opd-4": {
+          title: "Lab Tests & X-rays — Orders & Results",
+          sub: "Tests are ordered, done, and the results are checked and recorded",
+          n: {
+            "Doctor Orders Lab Test": {
+              t: "Doctor orders a test",
+              d: "The doctor picks a test (like a blood test) from a list.\nThe order is attached to this patient's visit.",
+            },
+            "OCR Upload (External Report)": {
+              t: "Or an outside report is scanned",
+              d: "If the patient brings a paper report from another lab,\nstaff photograph or scan it and upload the picture.",
+            },
+            "POST /boxes/{id}/investigations": {
+              t: "Test order recorded",
+              d: "The order is written down as 'ordered' —\nthe lab now sees it in their work queue.",
+            },
+            "POST /ocr-lab/extract": {
+              t: "Scanned report read automatically",
+              d: "The system reads the photo of the report and pulls out\nthe values automatically — no retyping needed.",
+            },
+            "lab_parameters.py Validation": {
+              t: "Results checked against normal ranges",
+              d: "Each value is compared with the normal range for that test.\nAnything outside the range gets flagged.",
+            },
+            "PATCH /investigations/{id} (Lab Tech)": {
+              t: "Lab technician enters results",
+              d: "The technician types in the measured values;\nthe system double-checks them against the normal ranges.",
+            },
+            "DB Writes": {
+              t: "Results written to records",
+              d: "The results are saved on the visit, the report document\nis stored, and the test's cost is added to the running bill.",
+            },
+            "_sync_investigation_phase5_result_document()": {
+              t: "Doctor's screen refreshed",
+              d: "The results immediately appear\non the doctor's screen.",
+            },
+            "Results Available": {
+              t: "Done — results ready",
+              d: "Out-of-range values are highlighted on screen.\nThe test cost is already on the bill.",
+            },
+          },
+          dbw: [
+            "The test order is saved (marked 'ordered')",
+            "The results are saved when ready (marked 'resulted')",
+            "The report document and the test's charge are saved",
+          ],
+        },
+
+        "opd-5": {
+          title: "Pharmacy — Medicines Given & Billed",
+          sub: "Medicines are picked from stock, priced, and handed to the patient",
+          n: {
+            "Browser: Dispense Form": {
+              t: "Pharmacist sees the prescription",
+              d: "The doctor's prescription appears on the pharmacist's screen.\nThey look up each medicine and enter the quantities.",
+            },
+            "POST /pharmacy/dispense": {
+              t: "Hand-over request sent",
+              d: "The medicines list travels to the central system.\nOnly pharmacists are allowed to do this.",
+            },
+            "_get_stock_for_update()": {
+              t: "Shelf locked for a moment",
+              d: "The system briefly 'holds' the stock count so two pharmacists\ncan't both grab the same last strip at the same time.",
+            },
+            "_pick_batch_for_issue()": {
+              t: "Oldest stock goes out first",
+              d: "Medicines closest to their expiry date are used first,\nso nothing goes to waste. If there isn't enough stock,\nthe system says so clearly.",
+            },
+            "_compute_pharmacy_dispense_amounts()": {
+              t: "Price calculated",
+              d: "Quantity × price, minus any discount, plus tax —\nworked out to the exact paisa.",
+            },
+            "UPDATE HMS.pharmacy_item_batches": {
+              t: "Stock count reduced",
+              d: "The shelf count goes down by exactly\nwhat was handed over.",
+            },
+            "INSERT dispense log + ledger": {
+              t: "Hand-over noted in the ledger",
+              d: "What was given, to whom, from which batch, at what price —\nall written in the pharmacy's ledger,\nand a pharmacy bill is created.",
+            },
+            "_commit_on_success()": {
+              t: "All-or-nothing save",
+              d: "Every entry is saved together. If anything fails midway,\neverything is undone — no half-finished records, ever.",
+            },
+            "201 Created → PharmacyDispenseRead": {
+              t: "Done — medicines handed over",
+              d: "The bill total shows on screen\nand links to the visit's main bill.",
+            },
+          },
+          dbw: [
+            "The shelf stock count is reduced",
+            "The hand-over entry is written in the dispense log",
+            "The pharmacy bill for this visit is saved or updated",
+            "The ledger notes the stock going out",
+          ],
+        },
+
+        "opd-6": {
+          title: "Visit Bill & Payment",
+          sub: "All charges come together into one bill, and payment is taken",
+          n: {
+            "Browser: Billing Page": {
+              t: "Accountant opens the bill",
+              d: "All charges for this visit appear in one place:\nconsultation, tests, medicines, services.",
+            },
+            "GET /billing/invoices/{visit_id}": {
+              t: "Bill details gathered",
+              d: "The system collects every charge\nrecorded during this visit.",
+            },
+            "Tariff & Catalog Resolution": {
+              t: "Correct prices applied",
+              d: "Each item's price comes from the clinic's official price list,\nincluding this particular doctor's fee.",
+            },
+            "_invoice_state()": {
+              t: "Everything added up",
+              d: "Consultation + tests + services + medicines,\nminus any discount = the total.",
+            },
+            "INSERT/UPDATE HMS.invoices": {
+              t: "Draft bill saved",
+              d: "The bill is saved as a DRAFT —\nstill changeable until it is finalized.",
+            },
+            "POST /billing/payments": {
+              t: "Payment taken",
+              d: "Cash, UPI, card or bank transfer.\nEach payment gets a receipt number, in order.",
+            },
+            "_aggregate_payment_amounts()": {
+              t: "Paid in full?",
+              d: "The system adds up all payments; once they cover\nthe total, the bill is marked PAID.",
+            },
+            "TPA / Insurance": {
+              t: "Insurance handled",
+              d: "If insurance covers a part, the approved amount is recorded\nand the patient pays only the remainder.",
+            },
+            "Bill PDF": {
+              t: "Printed bill",
+              d: "A clean bill on the clinic letterhead —\nprint it, email it, or download it.",
+            },
+            "Invoice PAID → Visit Closeable": {
+              t: "Done — bill settled",
+              d: "The bill is marked PAID and the receipt is ready.\nThe visit can now be closed.",
+            },
+          },
+          dbw: [
+            "The bill with all its line items is saved (as a draft first)",
+            "Each payment is recorded with a receipt number",
+            "The bill is marked PAID once fully covered",
+          ],
+        },
+
+        "opd-7": {
+          title: "Visit Wrap-up",
+          sub: "The visit is closed, records completed, and the queue updated",
+          n: {
+            "Admin/Doctor: Close Visit": {
+              t: "Staff close the visit",
+              d: "The bill is paid and the visit summary is ready —\nstaff click Close.",
+            },
+            "POST /boxes/{visit_id}/stage/ADMIN_DISPATCH": {
+              t: "Close request sent",
+              d: "The system checks this person\nis allowed to close visits.",
+            },
+            "Gemini: AI Discharge Summary": {
+              t: "AI writes the visit summary",
+              d: "If no summary exists yet, an AI assistant reads the whole\nvisit and drafts one: what was found, the treatment\ngiven, and what comes next.",
+            },
+            "UPDATE HMS.visits": {
+              t: "Visit marked complete",
+              d: "The visit is stamped 'completed'\nand the summary is saved with it.",
+            },
+            "_audit_visit_change()": {
+              t: "Diary note written",
+              d: "Who closed the visit, and exactly when —\nrecorded permanently.",
+            },
+            "Platform Tracking": {
+              t: "Queue updated everywhere",
+              d: "The patient leaves the waiting queue on every screen,\nand the event is counted in the clinic's statistics.",
+            },
+            "200 OK → VisitRead (closed)": {
+              t: "Done — visit closed",
+              d: "The visit is complete. The patient's records\nstay safe in their file for next time.",
+            },
+          },
+          dbw: [
+            "The visit is marked completed and its summary saved",
+            "A diary note records the closing (audit)",
+            "A statistics event is counted",
+          ],
+        },
+
+        "ipd-1": {
+          title: "Hospital Admission & Bed",
+          sub: "The patient is admitted, given a bed, and daily charges begin",
+          n: {
+            "Browser: IpdAdmissionForm": {
+              t: "Admission form filled",
+              d: "Staff pick an available bed, attach any documents,\nassign the treating doctor, and note\nwhy the patient is being admitted.",
+            },
+            "POST /visits [visit_type=IPD]": {
+              t: "Admission sent to the system",
+              d: "A hospital-stay record is created. If the patient came from\na clinic visit, that visit is marked 'transferred'.",
+            },
+            "bed_management.py: Availability Check": {
+              t: "Is the bed really free?",
+              d: "The system double-checks the chosen bed is still free.\nIf someone just took it, staff are told immediately —\nso no two patients ever get the same bed.",
+            },
+            "Tariff Class from Bed Type": {
+              t: "Room rate set by bed type",
+              d: "General ward, private room or ICU —\neach has its own daily rate, applied automatically.",
+            },
+            "INSERT HMS.visits (IPD)": {
+              t: "Stay written into the records",
+              d: "The hospital-stay entry is saved\nwith the admission date and the room rate.",
+            },
+            "INSERT HMS.ipd_admissions + UPDATE beds": {
+              t: "Bed marked occupied",
+              d: "The admission entry is saved and the bed is marked taken,\nso nobody else can be assigned to it.",
+            },
+            "Daily Charges Begin": {
+              t: "The meter starts running",
+              d: "Bed rent and daily nursing charges begin adding\nto the running bill from day one.",
+            },
+            "201 Created → VisitRead (IPD)": {
+              t: "Done — patient admitted",
+              d: "The patient appears in the ward view\nwith their bed number.",
+            },
+          },
+          dbw: [
+            "The hospital-stay record is saved",
+            "The admission entry (bed, date, doctor) is saved",
+            "The bed is marked occupied",
+          ],
+        },
+
+        "ipd-2": {
+          title: "Nursing Care — Day & Night",
+          sub: "Nurses record readings and supplies used, shift after shift",
+          n: {
+            "Nurse: Shift Entry": {
+              t: "Nurse's shift entries",
+              d: "Each shift: vital signs, nursing notes, and supplies used —\nIV sets, oxygen, injections.",
+            },
+            "PATCH /boxes/{visit_id} (repeated)": {
+              t: "Entries sent (many times a day)",
+              d: "Each entry travels to the system;\nnurses are checked as allowed at this step.",
+            },
+            "Vitals Accumulation": {
+              t: "Readings added to the chart",
+              d: "New readings are added to the history — never overwritten —\nso the doctor can see the trend over time.",
+            },
+            "Consumables → Charges": {
+              t: "Supplies added to the bill",
+              d: "Every IV set, syringe and hour of oxygen is added\nto the running bill as it is used.",
+            },
+            "DB Writes": {
+              t: "Everything written to records",
+              d: "Readings and notes saved; each supply added to the bill;\na diary note records every entry.",
+            },
+            "200 OK → VisitRead": {
+              t: "Done — chart up to date",
+              d: "Doctors see the full trend during rounds,\nand the bill stays current.",
+            },
+          },
+          dbw: [
+            "Vital signs and nursing notes are saved",
+            "Each supply used is added to the bill",
+            "A diary note records each entry (audit)",
+          ],
+        },
+
+        "ipd-3": {
+          title: "Doctor's Daily Rounds",
+          sub: "The doctor visits daily, notes progress, and orders what's needed",
+          n: {
+            "Doctor: Daily Round Entry": {
+              t: "Doctor's daily visit",
+              d: "The doctor opens the patient's card, writes how the patient\nis doing, and orders new tests or medicines if needed.",
+            },
+            "PATCH /boxes/{visit_id}": {
+              t: "Note sent to the system",
+              d: "The progress note is added to the stay;\nthe system checks a doctor is doing it.",
+            },
+            "Rounds Charge to Bill": {
+              t: "Visit fee added to the bill",
+              d: "Each round adds the doctor's visit fee to the running bill,\nusing that particular doctor's rate.",
+            },
+            "AI Note Assistance": {
+              t: "AI suggests wording",
+              d: "An AI assistant can suggest an updated diagnosis and plan;\nthe doctor reviews it before anything is saved.",
+            },
+            "POST /pharmacy-indents/requests": {
+              t: "Medicines requested from pharmacy",
+              d: "Ward medicines aren't just taken — a proper request goes\nto the pharmacy, who issue them with full tracking.",
+            },
+            "DB Writes": {
+              t: "Everything written to records",
+              d: "Progress note saved, visit fee billed, test orders placed,\nand the medicine request queued for pharmacy.",
+            },
+            "200 OK → VisitRead": {
+              t: "Done — rounds recorded",
+              d: "The note is visible to all staff,\nand the pharmacy sees the medicine request.",
+            },
+          },
+          dbw: [
+            "The progress note is added to the stay",
+            "The doctor's round fee is added to the bill",
+            "New test orders are saved",
+            "The ward's medicine request is saved",
+          ],
+        },
+
+        "ipd-4": {
+          title: "Ward Medicine Requests",
+          sub: "The ward asks for medicines; the pharmacy issues them from stock",
+          n: {
+            "Ward: PharmacyIndentsPage.tsx": {
+              t: "Ward asks for medicines",
+              d: "The nurse lists the medicines and quantities\nneeded for this admitted patient.",
+            },
+            "POST /pharmacy-indents/requests": {
+              t: "Request lands in the pharmacy queue",
+              d: "The request is recorded as 'pending'\nand appears in the pharmacist's queue.",
+            },
+            "_get_stock_for_update()": {
+              t: "Shelf locked for a moment",
+              d: "Stock is briefly held so the counts can't be tangled\nby two people at once; the quantity is verified.",
+            },
+            "_pick_batch_for_issue() + _record_ledger()": {
+              t: "Oldest stock first, ledger noted",
+              d: "The batch closest to expiry goes out first,\nand the ledger notes the stock leaving.",
+            },
+            "_generate_unique_ipd_issue_no()": {
+              t: "Issue slip number created",
+              d: "Every issue gets its own sequential slip number,\nlike IPD-2026-0042 — easy to trace later.",
+            },
+            "UPDATE HMS.pharmacy_item_batches": {
+              t: "Stock count reduced",
+              d: "The shelf count drops by exactly\nwhat was issued.",
+            },
+            "INSERT HMS.pharmacy_ipd_issues": {
+              t: "Issue recorded, request closed",
+              d: "The issue is recorded with its slip number,\nand the original request is marked 'issued'.",
+            },
+            "200 OK → IPD Issue Record": {
+              t: "Done — medicines on their way",
+              d: "The ward sees the request fulfilled,\nwith its slip number.",
+            },
+          },
+          dbw: [
+            "The ward's medicine request is saved",
+            "The issue (slip number, batch, quantity) is saved",
+            "The shelf stock count is reduced",
+            "The ledger notes the stock going out",
+          ],
+        },
+
+        "ipd-5": {
+          title: "Daily Lab Tests",
+          sub: "Repeated tests track the patient's progress day by day",
+          n: {
+            "Doctor Orders During Rounds": {
+              t: "Doctor orders repeat tests",
+              d: "Some tests repeat — for example a blood count every day —\nto watch how the patient is responding.",
+            },
+            "POST /boxes/{visit_id}/investigations (×N)": {
+              t: "Each order recorded",
+              d: "Every order is recorded separately on the same stay,\neach with its own tracking entry.",
+            },
+            "lab_parameters.py — Per-Clinic Params": {
+              t: "Normal ranges looked up",
+              d: "The normal range for each test — adjusted for age and\ngender — is fetched, ready for comparison.",
+            },
+            "Manual Entry (Lab Tech)": {
+              t: "Technician enters results",
+              d: "Typed-in values are checked against the normal range;\nanything off gets flagged.",
+            },
+            "OCR Upload": {
+              t: "Or a scanned report is read",
+              d: "A photographed outside report is read automatically\nand attached to the right test.",
+            },
+            "DB Writes": {
+              t: "Results written to records",
+              d: "Results saved, the report stored,\nand the test's charge added to the bill.",
+            },
+            "Serial Results Visible": {
+              t: "Done — the trend is visible",
+              d: "The doctor sees results as a day-by-day trend.\nDangerous values trigger alerts.",
+            },
+          },
+          dbw: [
+            "Each test order is saved",
+            "Results are saved as they arrive",
+            "Report documents and test charges are saved",
+          ],
+        },
+
+        "ipd-6": {
+          title: "Operation / Surgery",
+          sub: "The surgery is booked, performed, documented and billed",
+          n: {
+            "OT Booking + Package Selection": {
+              t: "Surgery scheduled",
+              d: "The surgeon picks the operation package from a menu,\nassigns the anesthesia doctor,\nand completes the pre-operation checklist.",
+            },
+            "OT Charge → billing.py": {
+              t: "Surgery charge to the bill",
+              d: "The chosen package's charge\nis added to the patient's bill.",
+            },
+            "Surgery Package from Catalog": {
+              t: "Fixed package prices",
+              d: "Operations have set package prices — from minor procedures\nto major surgery — and the hospital can adjust them when needed.",
+            },
+            "INSERT HMS.visit_charges (OT)": {
+              t: "Charge written to records",
+              d: "The operation charge is saved with the package name\nand the surgeon's name, tied to this stay.",
+            },
+            "OT Notes → visit_documents": {
+              t: "Surgery notes filed",
+              d: "The surgeon's operation notes and the anesthesia record\nare stored in the patient's file.",
+            },
+            "OT Charges on IPD Invoice": {
+              t: "Done — surgery on the bill",
+              d: "The operation charges appear on the bill;\nthe accountant can apply a discount if needed.",
+            },
+          },
+          dbw: [
+            "The operation charge is saved on the bill",
+            "The surgeon's operation notes are filed",
+            "The anesthesia record is filed",
+          ],
+        },
+
+        "ipd-7": {
+          title: "Going-Home Plan",
+          sub: "The going-home summary and take-home prescription are prepared",
+          n: {
+            "Doctor Sets Discharge Date": {
+              t: "Doctor plans the going-home day",
+              d: "Setting the date starts the going-home paperwork,\nincluding the take-home medicines.",
+            },
+            "PATCH /boxes/{visit_id}": {
+              t: "Date sent to the system",
+              d: "The going-home date and summary details\nare recorded on the stay.",
+            },
+            "Gemini: Discharge Summary": {
+              t: "AI drafts the stay summary",
+              d: "An AI assistant reads the whole stay — notes, tests,\ndiagnoses — and drafts a clear summary: what happened,\nthe treatment given, how the patient responded, and what's next.",
+            },
+            "Discharge Prescription": {
+              t: "Take-home medicines listed",
+              d: "The take-home prescription is prepared and turned\ninto a clean, printable document.",
+            },
+            "INSERT HMS.visit_documents × 2": {
+              t: "Both papers filed",
+              d: "The stay summary and the take-home prescription\nare both stored in the patient's file.",
+            },
+            "Email to Patient": {
+              t: "Copies emailed",
+              d: "The summary and prescription can be emailed\nto the patient directly.",
+            },
+            "Discharge Summary Ready": {
+              t: "Done — papers ready",
+              d: "The doctor reviews and can edit everything before\nthe final sign-off. The bill comes next.",
+            },
+          },
+          dbw: [
+            "The going-home date and summary are saved",
+            "The stay-summary document is filed",
+            "The take-home prescription document is filed",
+          ],
+        },
+
+        "ipd-8": {
+          title: "Final Hospital Bill",
+          sub: "Every cost of the stay is added into one final bill",
+          n: {
+            "Accountant: IPD Billing View": {
+              t: "Accountant opens the full bill",
+              d: "Every cost in one place: room rent, doctor visits,\ntests, medicines, operation, services.",
+            },
+            "Bed Rent Calculation": {
+              t: "Room rent counted",
+              d: "Days stayed × the daily rate\nfor that type of bed.",
+            },
+            "_build_ipd_pdf_context()": {
+              t: "Everything added up",
+              d: "Room rent + doctor rounds + tests + medicines\n+ operation + nursing + supplies = the grand total.",
+            },
+            "TPA Claim Processing": {
+              t: "Insurance share settled",
+              d: "Government schemes or private insurance:\nthe approved amount is recorded,\nand the patient pays the rest.",
+            },
+            "Partial Payments": {
+              t: "Paying in parts is fine",
+              d: "An advance at admission, installments during the stay,\nand the balance at going-home — all tracked.",
+            },
+            "Invoice State Transitions": {
+              t: "Bill: draft → final → paid",
+              d: "DRAFT while still editable, FINAL when locked,\nPAID when fully covered — only then\ncan the patient be discharged.",
+            },
+            "Invoice PAID → Discharge Enabled": {
+              t: "Done — bill settled",
+              d: "Full payment unlocks the going-home step.\nThe printed bill is ready.",
+            },
+          },
+          dbw: [
+            "The bill with all its items is saved (as a draft first)",
+            "The bill is locked when finalized",
+            "Each payment, including the insurance share, is recorded",
+            "The bill is marked PAID",
+          ],
+        },
+
+        "ipd-9": {
+          title: "Going Home — Final Step",
+          sub: "Final checks are done, the patient goes home, and the bed is freed",
+          n: {
+            "Admin: Finalize Discharge": {
+              t: "Staff click 'Finalize'",
+              d: "The bill is paid and the summary is signed —\nstaff complete the discharge.",
+            },
+            "POST /admissions/{id}/discharge/finalize": {
+              t: "Final request sent",
+              d: "The system checks an authorized\nstaff member is doing this.",
+            },
+            "finalize_discharge() — Gate Check": {
+              t: "Final safety checks",
+              d: "The system refuses to discharge unless the bill is settled\nand the summary is complete — no shortcuts allowed.",
+            },
+            "UPDATE HMS.ipd_admissions": {
+              t: "Stay marked finished",
+              d: "The admission is stamped 'discharged'\nwith the exact time.",
+            },
+            "UPDATE HMS.visits + HMS.beds": {
+              t: "Bed freed up",
+              d: "The stay is closed and the bed is marked free —\nready for the next patient immediately.",
+            },
+            "Records Archived": {
+              t: "Papers archived",
+              d: "The discharge certificate is stored, and the record can link\nto the national health record system (ABDM).",
+            },
+            "Audit + Platform Tracking": {
+              t: "Diary notes written",
+              d: "Who discharged the patient, when, and any special\noverrides — all permanently recorded.",
+            },
+            "200 OK → Discharge Result": {
+              t: "Done — patient goes home",
+              d: "The discharge is complete, and the bed\nshows as free on the ward screens.",
+            },
+          },
+          dbw: [
+            "The admission is marked discharged, with the time",
+            "The stay is marked discharged",
+            "The bed is marked free",
+            "Diary notes record the discharge (audit)",
+            "A statistics event is counted",
+          ],
+        },
+
+        post: {
+          title: "After the Visit — Reports & Follow-up",
+          sub: "Reports for managers, and follow-up reminders for patients",
+          n: {
+            "DocNotesDashboard.tsx": {
+              t: "Managers see the big picture",
+              d: "Charts and numbers: patients seen, money earned,\naverage length of stay.",
+            },
+            "GET /analytics/dashboard": {
+              t: "The numbers are gathered",
+              d: "The system counts visits, adds up revenue, and averages\nstay lengths — all from the existing records.",
+            },
+            "AskAIPage.tsx → Gemini": {
+              t: "Ask questions in plain language",
+              d: "Staff can ask things like 'how many patients last month?'\nand an AI answers from the clinic's own data.",
+            },
+            "Platform Tracking Events": {
+              t: "Usage quietly noted",
+              d: "Which features get used and who logs in —\nnoted to keep improving the service.",
+            },
+            "Analytics Data Sources": {
+              t: "Records are read, not changed",
+              d: "The reports only READ the existing records —\nvisits, bills, payments, tests. Nothing is altered.",
+            },
+            "Follow-up Queue Re-entry": {
+              t: "Follow-up visit booked",
+              d: "If a follow-up is due, a new appointment is scheduled.\nThe patient gets SMS/email reminders,\nand the journey starts again.",
+            },
+          },
+          dbw: [
+            "Records are read to build the statistics (nothing is changed)",
+            "Feature-usage events are noted",
+            "Bills and payments are read for the revenue numbers",
+          ],
+        },
+      };
+    </script>
+    <script>
       /* ── DB SCHEMAS ────────────────────────── */
       const TW = 190,
         HDR = 28,
@@ -4569,19 +5725,27 @@
           db: "Database",
           resp: "Response",
         };
-        const cls = clsMap[l] || "nl-svc",
-          lbl = lblMap[l] || "Service";
-        const dbClick = n.db
-          ? `onclick="openDb('${n.db || fid}')" title="Click to view table schema"`
-          : "";
-        const dbHint = n.db
-          ? '<div class="db-click-hint">🗄️ Click to view table schema</div>'
-          : "";
-        const fileTag = n.f ? `<div class="node-file">${n.f}</div>` : "";
+        const cls = clsMap[l] || "nl-svc";
+        const lbl = TECH ? lblMap[l] || "Service" : L_SIMPLE[l] || "System Works";
+        // Simple mode: swap title/description for the plain-language version
+        const tr = !TECH && NT[fid] && NT[fid].n && NT[fid].n[n.t];
+        const title = tr ? tr.t : n.t;
+        const desc = tr ? tr.d : n.d;
+        // Table-schema links and file paths are technical-only affordances
+        const dbClick =
+          TECH && n.db
+            ? `onclick="openDb('${n.db || fid}')" title="Click to view table schema"`
+            : "";
+        const dbHint =
+          TECH && n.db
+            ? '<div class="db-click-hint">🗄️ Click to view table schema</div>'
+            : "";
+        const fileTag =
+          TECH && n.f ? `<div class="node-file">${n.f}</div>` : "";
         return `<div class="fnode ${cls}" style="animation-delay:${delay}s" ${dbClick}>
     <div class="node-layer">${lbl}</div>
-    <div class="node-head"><div class="node-icon">${n.ic}</div><div class="node-title">${n.t}</div></div>
-    <div class="node-desc">${n.d}</div>${fileTag}${dbHint}</div>`;
+    <div class="node-head"><div class="node-icon">${n.ic}</div><div class="node-title">${title}</div></div>
+    <div class="node-desc">${desc}</div>${fileTag}${dbHint}</div>`;
       }
 
       /* ── RENDER DB SCHEMA ──────────────────── */
@@ -4645,10 +5809,13 @@
         const flow = FLOWS[id];
         if (!flow) return;
         _currentFlowId = id;
+        const nt = !TECH && NT[id];
         document.getElementById("flow-dot").style.background = flow.color;
-        document.getElementById("flow-title").textContent =
-          flow.title + " — Backend Data Flow";
-        document.getElementById("flow-sub").textContent = flow.sub;
+        document.getElementById("flow-title").textContent = nt
+          ? nt.title + " — What Happens, Step by Step"
+          : flow.title + " — Backend Data Flow";
+        document.getElementById("flow-sub").textContent =
+          nt && nt.sub ? nt.sub : flow.sub;
         document.getElementById("flow-body").innerHTML = renderFlow(flow, id);
         document.getElementById("flow-overlay").classList.add("open");
         document.body.style.overflow = "hidden";
@@ -5240,15 +6407,26 @@
       function renderFlow(flow, fid) {
         var col = flow.color || "#6366f1";
         var html = '<div class="legend">';
-        [
-          ["fe", "#3b82f6", "Frontend"],
-          ["api", "#7c3aed", "API Router"],
-          ["auth", "#6b7280", "Auth/RBAC"],
-          ["svc", "#059669", "Service Layer"],
-          ["ext", "#d97706", "External API"],
-          ["db", "#dc2626", "Database (click!)"],
-          ["resp", "#3b82f6", "Response"],
-        ].forEach(function (x) {
+        (TECH
+          ? [
+              ["fe", "#3b82f6", "Frontend"],
+              ["api", "#7c3aed", "API Router"],
+              ["auth", "#6b7280", "Auth/RBAC"],
+              ["svc", "#059669", "Service Layer"],
+              ["ext", "#d97706", "External API"],
+              ["db", "#dc2626", "Database (click!)"],
+              ["resp", "#3b82f6", "Response"],
+            ]
+          : [
+              ["fe", "#3b82f6", L_SIMPLE.fe],
+              ["api", "#7c3aed", L_SIMPLE.api],
+              ["auth", "#6b7280", L_SIMPLE.auth],
+              ["svc", "#059669", L_SIMPLE.svc],
+              ["ext", "#d97706", L_SIMPLE.ext],
+              ["db", "#dc2626", L_SIMPLE.db],
+              ["resp", "#3b82f6", L_SIMPLE.resp],
+            ]
+        ).forEach(function (x) {
           html +=
             '<div class="leg-item"><div class="leg-dot" style="background:' +
             x[1] +
@@ -5261,7 +6439,10 @@
         flow.steps.forEach(function (step, si) {
           if (step.split || step.n.length > 1) {
             if (step.lbl)
-              html += '<div class="split-lbl">' + step.lbl + "</div>";
+              html +=
+                '<div class="split-lbl">' +
+                (TECH ? step.lbl : NT_LBL[step.lbl] || step.lbl) +
+                "</div>";
             html += '<div class="fstep split">';
             step.n.forEach(function (n) {
               html += renderNode(n, delay, fid);
@@ -5282,7 +6463,18 @@
           }
         });
         html += "</div>";
-        if (flow.dbw && flow.dbw.length) {
+        var simpleDbw = !TECH && NT[fid] && NT[fid].dbw;
+        if (simpleDbw && simpleDbw.length) {
+          html +=
+            '<div class="db-writes" style="margin-top:14px"><div class="db-writes-title">📒 What Gets Written in the Hospital’s Records</div>';
+          simpleDbw.forEach(function (w) {
+            html +=
+              '<div class="db-row"><span class="db-tag">✍️</span><span>' +
+              w +
+              "</span></div>";
+          });
+          html += "</div>";
+        } else if (flow.dbw && flow.dbw.length) {
           html +=
             '<div class="db-writes" style="margin-top:14px"><div class="db-writes-title">🗄️ Database Writes Summary</div>';
           flow.dbw.forEach(function (w) {
